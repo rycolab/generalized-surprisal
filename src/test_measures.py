@@ -105,8 +105,25 @@ def test_all_eos_samples_are_dropped():
     assert np.isfinite(SamplingScorer.bootstrap(None, row_means)[:2]).all()
 
 
+def test_eos_suppressed_at_first_step():
+    """Forbidding EOS as token 0 is what guarantees a full set of usable continuations."""
+    eos = _StubTokenizer.eos_token_id
+    assert _generate_kwargs()['begin_suppress_tokens'] == [eos]
+    assert _generate_kwargs(suppress_eos=False)['begin_suppress_tokens'] is None
+
+    # why it works: generate pads with EOS, so an EOS at step 0 makes the whole
+    # continuation EOS and its mask all-zero. Any other first token leaves the
+    # mask with a nonzero entry, so mean_pooling cannot divide by zero.
+    for first in (eos, 7):
+        continuation = torch.tensor([first, eos, eos, eos, eos])
+        mask = torch.ones_like(continuation)
+        mask[continuation == eos] = 0
+        assert (mask.sum() == 0) == (first == eos)
+
+
 if __name__ == '__main__':
     test_logits_transpose()
     test_top_k_is_explicit()
     test_all_eos_samples_are_dropped()
+    test_eos_suppressed_at_first_step()
     print('ok')

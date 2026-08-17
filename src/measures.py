@@ -224,6 +224,7 @@ class SamplingScorer(Scorer):
         max_new_tokens: int=1,
         importance_temp: float=1.0,
         top_k: int=0,
+        suppress_eos: bool=True,
         bootstrap: bool=False
     ):
         STRIDE = 200
@@ -259,7 +260,11 @@ class SamplingScorer(Scorer):
                     output_scores=True,
                     output_logits=True,
                     temperature=importance_temp,
-                    top_k=top_k  # 0 disables top-k truncation; HF defaults to 50
+                    top_k=top_k,  # 0 disables top-k truncation; HF defaults to 50
+                    # EOS at the first step pads the whole continuation, whose all-zero
+                    # attention mask makes mean_pooling divide by 0. Suppressing it here
+                    # applies before sampling, so no such sample can be drawn.
+                    begin_suppress_tokens=[self.tokenizer.eos_token_id] if suppress_eos else None
                 )
 
                 # compute log probabilities of sampled tokens
@@ -701,10 +706,11 @@ class SamplingScorer(Scorer):
         max_new_tokens: int=1,
         importance_temp: float=1.0,
         top_k: int=0,
+        suppress_eos: bool=True,
         return_tokens: Optional[bool]=False,
         bootstrap: bool=False
     ):
-        scores, input_tokenized, runtimes, summary_stats = self._score(input, n_samples, self_contextualisation_layer, contextualisation_layer, max_new_tokens, importance_temp, top_k, bootstrap)
+        scores, input_tokenized, runtimes, summary_stats = self._score(input, n_samples, self_contextualisation_layer, contextualisation_layer, max_new_tokens, importance_temp, top_k, suppress_eos, bootstrap)
         rdict = {score_name: np.array(scores[score_name]) for score_name in scores}  
         if return_tokens:
             next_tokens = self.tokenizer.convert_ids_to_tokens(input_tokenized['input_ids'])
@@ -723,10 +729,11 @@ class SamplingScorer(Scorer):
         max_new_tokens: int=1,
         importance_temp: float=1.0,
         top_k: int=0,
+        suppress_eos: bool=True,
         return_tokens: Optional[bool]=False,
         bootstrap: Optional[bool]=False
     ):
-        scores, input_tokenized, runtimes, summary_stats = self._score(input, n_samples, self_contextualisation_layer, contextualisation_layer, max_new_tokens, importance_temp, top_k, bootstrap)
+        scores, input_tokenized, runtimes, summary_stats = self._score(input, n_samples, self_contextualisation_layer, contextualisation_layer, max_new_tokens, importance_temp, top_k, suppress_eos, bootstrap)
 
         offsets = input_tokenized['offset_mapping']
 
@@ -1105,6 +1112,7 @@ class MCProbabilityScorer(Scorer):
         n_samples: int,
         max_new_tokens: int=5,
         top_k: int=0,
+        suppress_eos: bool=True,
     ):
         if max_new_tokens <= 1:
             raise ValueError("max_new_tokens must be greater than 1")
@@ -1145,7 +1153,8 @@ class MCProbabilityScorer(Scorer):
                         return_dict_in_generate=True,
                         output_scores=True,
                         output_logits=True,
-                        top_k=top_k  # 0 disables top-k truncation; HF defaults to 50
+                        top_k=top_k,  # 0 disables top-k truncation; HF defaults to 50
+                        begin_suppress_tokens=[self.tokenizer.eos_token_id] if suppress_eos else None
                     )
                 
                     # check whether the target token is in the sequence or if it is among the first n token
@@ -1188,9 +1197,10 @@ class MCProbabilityScorer(Scorer):
         n_samples: int,
         max_new_tokens: int=1,
         top_k: int=0,
+        suppress_eos: bool=True,
         return_tokens: Optional[bool]=False,
     ):
-        scores, input_tokenized = self._score(input, n_samples, max_new_tokens, top_k)
+        scores, input_tokenized = self._score(input, n_samples, max_new_tokens, top_k, suppress_eos)
         rdict = {score_name: np.array(scores[score_name]) for score_name in scores}  
         if return_tokens:
             next_tokens = self.tokenizer.convert_ids_to_tokens(input_tokenized['input_ids'])
@@ -1206,9 +1216,10 @@ class MCProbabilityScorer(Scorer):
         n_samples: int,
         max_new_tokens: int=1,
         top_k: int=0,
+        suppress_eos: bool=True,
         return_tokens: Optional[bool]=False
     ):
-        scores, input_tokenized = self._score(input, n_samples, max_new_tokens, top_k)
+        scores, input_tokenized = self._score(input, n_samples, max_new_tokens, top_k, suppress_eos)
         offsets = input_tokenized['offset_mapping']
         rdict = {
             score_name: np.array(utils.aggregate_score_by_word(input, scores[score_name], offsets, mode='sum')) for score_name in scores
