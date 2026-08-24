@@ -223,6 +223,8 @@ class SamplingScorer(Scorer):
         contextualisation_layer: int,
         max_new_tokens: int=1,
         importance_temp: float=1.0,
+        top_k: int=0,
+        suppress_eos: bool=True,
         bootstrap: bool=False
     ):
         STRIDE = 200
@@ -257,12 +259,17 @@ class SamplingScorer(Scorer):
                     return_dict_in_generate=True,
                     output_scores=True,
                     output_logits=True,
-                    temperature=importance_temp
+                    temperature=importance_temp,
+                    top_k=top_k,  # 0 disables top-k truncation; HF defaults to 50
+                    # EOS at the first step pads the whole continuation, whose all-zero
+                    # attention mask makes mean_pooling divide by 0. Suppressing it here
+                    # applies before sampling, so no such sample can be drawn.
+                    begin_suppress_tokens=[self.tokenizer.eos_token_id] if suppress_eos else None
                 )
 
                 # compute log probabilities of sampled tokens
-                logits = torch.stack(outputs.logits)
-                logits = torch.reshape(logits, (n_samples, max_new_tokens, logits.shape[2]))
+                logits = torch.stack(outputs.logits)  # (max_new_tokens, n_samples, vocab)
+                logits = logits.transpose(0, 1).contiguous()  # (n_samples, max_new_tokens, vocab)
                 standard_logprobs_all = torch.nn.functional.log_softmax(logits, dim=2)
                 standard_logprobs = torch.gather(
                     standard_logprobs_all, 
@@ -698,10 +705,12 @@ class SamplingScorer(Scorer):
         contextualisation_layer: int=-1,
         max_new_tokens: int=1,
         importance_temp: float=1.0,
+        top_k: int=0,
+        suppress_eos: bool=True,
         return_tokens: Optional[bool]=False,
         bootstrap: bool=False
     ):
-        scores, input_tokenized, runtimes, summary_stats = self._score(input, n_samples, self_contextualisation_layer, contextualisation_layer, max_new_tokens, importance_temp, bootstrap)
+        scores, input_tokenized, runtimes, summary_stats = self._score(input, n_samples, self_contextualisation_layer, contextualisation_layer, max_new_tokens, importance_temp, top_k, suppress_eos, bootstrap)
         rdict = {score_name: np.array(scores[score_name]) for score_name in scores}  
         if return_tokens:
             next_tokens = self.tokenizer.convert_ids_to_tokens(input_tokenized['input_ids'])
@@ -719,10 +728,12 @@ class SamplingScorer(Scorer):
         contextualisation_layer: int=-1,
         max_new_tokens: int=1,
         importance_temp: float=1.0,
+        top_k: int=0,
+        suppress_eos: bool=True,
         return_tokens: Optional[bool]=False,
         bootstrap: Optional[bool]=False
-    ):  
-        scores, input_tokenized, runtimes, summary_stats = self._score(input, n_samples, self_contextualisation_layer, contextualisation_layer, max_new_tokens, importance_temp, bootstrap)
+    ):
+        scores, input_tokenized, runtimes, summary_stats = self._score(input, n_samples, self_contextualisation_layer, contextualisation_layer, max_new_tokens, importance_temp, top_k, suppress_eos, bootstrap)
 
         offsets = input_tokenized['offset_mapping']
 
@@ -988,6 +999,14 @@ class SamplingScorer(Scorer):
             # self_contextualised_embeds = torch.cat([self_contextualised_embeds, cur_selfctx_embeds])
             samples_left -= cur_samples
 
+        # drop all-EOS continuations: their attention mask is all zeros, so mean_pooling
+        # divides by 0 and the NaN embedding poisons its whole row/column in cdist
+        valid = ~torch.isnan(decontextualised_embeds).any(dim=1)
+        if not bool(valid.all()):
+            decontextualised_embeds = decontextualised_embeds[valid]
+            if importance_weights is not None:
+                importance_weights = importance_weights[valid]
+
         # measure cosine distance between alternatives
         if importance_weights is not None:
             importance_weights = importance_weights.cpu().numpy()
@@ -1092,6 +1111,8 @@ class MCProbabilityScorer(Scorer):
         input: str,
         n_samples: int,
         max_new_tokens: int=5,
+        top_k: int=0,
+        suppress_eos: bool=True,
     ):
         if max_new_tokens <= 1:
             raise ValueError("max_new_tokens must be greater than 1")
@@ -1132,6 +1153,8 @@ class MCProbabilityScorer(Scorer):
                         return_dict_in_generate=True,
                         output_scores=True,
                         output_logits=True,
+                        top_k=top_k,  # 0 disables top-k truncation; HF defaults to 50
+                        begin_suppress_tokens=[self.tokenizer.eos_token_id] if suppress_eos else None
                     )
                 
                     # check whether the target token is in the sequence or if it is among the first n token
@@ -1173,9 +1196,11 @@ class MCProbabilityScorer(Scorer):
         input: str,
         n_samples: int,
         max_new_tokens: int=1,
+        top_k: int=0,
+        suppress_eos: bool=True,
         return_tokens: Optional[bool]=False,
     ):
-        scores, input_tokenized = self._score(input, n_samples, max_new_tokens)
+        scores, input_tokenized = self._score(input, n_samples, max_new_tokens, top_k, suppress_eos)
         rdict = {score_name: np.array(scores[score_name]) for score_name in scores}  
         if return_tokens:
             next_tokens = self.tokenizer.convert_ids_to_tokens(input_tokenized['input_ids'])
@@ -1190,9 +1215,11 @@ class MCProbabilityScorer(Scorer):
         input: str,
         n_samples: int,
         max_new_tokens: int=1,
+        top_k: int=0,
+        suppress_eos: bool=True,
         return_tokens: Optional[bool]=False
-    ):  
-        scores, input_tokenized = self._score(input, n_samples, max_new_tokens)
+    ):
+        scores, input_tokenized = self._score(input, n_samples, max_new_tokens, top_k, suppress_eos)
         offsets = input_tokenized['offset_mapping']
         rdict = {
             score_name: np.array(utils.aggregate_score_by_word(input, scores[score_name], offsets, mode='sum')) for score_name in scores

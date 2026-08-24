@@ -21,6 +21,8 @@ if __name__ == '__main__':
     parser.add_argument('--contextualisation_layer', type=int, default=-1, help='Layer to use for contextualisation')
     parser.add_argument('--aggregate_by_word', default=True, action='store_true', help='Aggregate scores by word')  
     parser.add_argument('--importance_temperature', type=float, default=1, help='Temperature for importance sampling')
+    parser.add_argument('--top_k', type=int, default=0, help='Top-k truncation for sampling; 0 disables it (HF generate defaults to 50)')
+    parser.add_argument('--suppress_eos', default=True, action=argparse.BooleanOptionalAction, help='Forbid EOS as the first sampled token, guaranteeing every continuation is non-empty. Use --no-suppress_eos to sample unconditionally.')
     parser.add_argument('--seed', type=int, default=0, help='Seed to use')
     parser.add_argument('--debug_n', type=int, default=0, help='Number of documents to debug')
     parser.add_argument('--log_every_n', type=int, default=10, help='Log progress every n documents')
@@ -78,6 +80,8 @@ if __name__ == '__main__':
                 contextualisation_layer=args.contextualisation_layer,
                 max_new_tokens=args.n_tokens_per_sample,
                 importance_temp=args.importance_temperature,
+                top_k=args.top_k,
+                suppress_eos=args.suppress_eos,
                 bootstrap=args.bootstrap
             )
         else:
@@ -89,6 +93,8 @@ if __name__ == '__main__':
                 contextualisation_layer=args.contextualisation_layer,
                 max_new_tokens=args.n_tokens_per_sample,
                 importance_temp=args.importance_temperature,
+                top_k=args.top_k,
+                suppress_eos=args.suppress_eos,
                 bootstrap=args.bootstrap
             )
         for metric in metrics:
