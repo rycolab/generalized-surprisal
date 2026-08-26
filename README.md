@@ -17,15 +17,16 @@ The complete reproduction pipeline has four stages.
 1. Compute the exact and sampling-based language model estimates:
 
    ```bash
-   OUT_ROOT=data/estimates_aug2026 bash run_grid.sh
+   OUT_ROOT=data/estimates bash run_grid.sh
    ```
 
-   `run_grid.sh` invokes `src/compute_exact_metrics.py` once for each language model and `src/compute_sampling_metrics.py` for each sampling configuration. The default grid uses GPT-2 small and GPT-Neo 125M, sample sizes from 4 to 512, continuation lengths of 5, 10, and 15 tokens, temperature 1.0, and a CUDA device. It therefore runs 50 configurations in total. The estimates, runtime measurements, and bootstrap summary statistics are written below `data/estimates_aug2026`; logs are written below `logs/batch`.
+   `run_grid.sh` invokes `src/compute_exact_metrics.py` once for each language model and `src/compute_sampling_metrics.py` for each sampling configuration. The default grid uses GPT-2 small and GPT-Neo 125M, sample sizes from 4 to 512, continuation lengths of 5, 10, and 15 tokens, temperature 1.0, and a CUDA device. It therefore runs 50 configurations in total. The estimates, runtime measurements, and bootstrap summary statistics are written below `data/estimates`; logs are written below `logs/batch`.
 
-   The grid is safe to restart because configurations with a non-empty `estimates.csv` are skipped. Its settings can be changed with environment variables. For example, the following command previews the grid without running it:
+   The grid settings can be changed with environment variables. For example, the following command runs both models with two sample sizes, two continuation lengths, temperature 0.8, and top-k sampling with $k=50$:
 
    ```bash
-   DRY_RUN=1 OUT_ROOT=data/estimates_aug2026 bash run_grid.sh
+   N_SAMPLES="128 512" N_TOKENS="5 10" TEMPERATURE=0.8 TOP_K=50 \
+     OUT_ROOT=data/estimates bash run_grid.sh
    ```
 
    To run on a CPU, set `DEVICE=cpu`. The script also supports SLURM arrays and uses `SLURM_ARRAY_TASK_ID` and `SLURM_ARRAY_TASK_COUNT` to divide the configurations between tasks.
@@ -36,18 +37,11 @@ The complete reproduction pipeline has four stages.
    python3 src/apply_estimates_to_dataset.py
    ```
 
-   This script reads `data/psyling/aligned.csv` and the estimate directories created in the preceding stage. It writes `data/psyling/aligned_with_estimates_v2.csv`, including the current-word estimates, the preceding-word estimates used for spillover analyses, and the baseline predictors.
+   This script joins the estimate directories created in the preceding stage to the psycholinguistic measurements in the Aligned dataset. The input and output paths are defined at the top of the script. The resulting dataset includes the current word estimates, the previous word estimates used for spillover analyses, and the baseline predictors.
 
 3. Open `analysis/emnlp2024/crossvalidation.ipynb` and run all cells. The notebook reads `data/psyling/aligned_with_estimates_v2.csv` and writes the regression results to `analysis/emnlp2024/crossvalidation_results`.
 
 4. Open `analysis/emnlp2024/analysis.ipynb` and run all cells. This notebook reads the estimate summaries and runtimes together with the cross-validation results, performs the statistical analyses, and generates the paper figures.
-
-The notebooks use paths relative to `analysis/emnlp2024`, so they should be run with that directory as their working directory. For example:
-
-```bash
-cd analysis/emnlp2024
-jupyter notebook
-```
 
 
 ### Data
