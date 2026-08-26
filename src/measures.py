@@ -1,4 +1,5 @@
 import copy
+import warnings
 import torch
 import numpy as np
 from collections import defaultdict
@@ -1003,6 +1004,14 @@ class SamplingScorer(Scorer):
         # divides by 0 and the NaN embedding poisons its whole row/column in cdist
         valid = ~torch.isnan(decontextualised_embeds).any(dim=1)
         if not bool(valid.all()):
+            n_dropped = int((~valid).sum())
+            warnings.warn(
+                f"Dropped {n_dropped}/{valid.numel()} all-EOS continuation(s); "
+                "metrics at this position use fewer samples. "
+                "This should be unreachable with suppress_eos=True.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
             decontextualised_embeds = decontextualised_embeds[valid]
             if importance_weights is not None:
                 importance_weights = importance_weights[valid]
