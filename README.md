@@ -2,9 +2,52 @@
 
 
 
-### Experiments and Analysis
-To reproduce our experiments in our [paper](https://arxiv.org/pdf/2409.10728), first run the notebook
-`analysis/emnlp2024/crossvalidation.ipynb`, then `analysis/emnlp2024/analysis.ipynb`. 
+### Experiments and analysis
+
+The experiments for our [paper](https://arxiv.org/pdf/2409.10728) can be reproduced from the repository root. Create a Python environment and install the pinned dependencies first:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+```
+
+The complete reproduction pipeline has four stages.
+
+1. Compute the exact and sampling-based language model estimates:
+
+   ```bash
+   OUT_ROOT=data/estimates_aug2026 bash run_grid.sh
+   ```
+
+   `run_grid.sh` invokes `src/compute_exact_metrics.py` once for each language model and `src/compute_sampling_metrics.py` for each sampling configuration. The default grid uses GPT-2 small and GPT-Neo 125M, sample sizes from 4 to 512, continuation lengths of 5, 10, and 15 tokens, temperature 1.0, and a CUDA device. It therefore runs 50 configurations in total. The estimates, runtime measurements, and bootstrap summary statistics are written below `data/estimates_aug2026`; logs are written below `logs/batch`.
+
+   The grid is safe to restart because configurations with a non-empty `estimates.csv` are skipped. Its settings can be changed with environment variables. For example, the following command previews the grid without running it:
+
+   ```bash
+   DRY_RUN=1 OUT_ROOT=data/estimates_aug2026 bash run_grid.sh
+   ```
+
+   To run on a CPU, set `DEVICE=cpu`. The script also supports SLURM arrays and uses `SLURM_ARRAY_TASK_ID` and `SLURM_ARRAY_TASK_COUNT` to divide the configurations between tasks.
+
+2. Join the estimates to the psycholinguistic measurements in the Aligned dataset:
+
+   ```bash
+   python3 src/apply_estimates_to_dataset.py
+   ```
+
+   This script reads `data/psyling/aligned.csv` and the estimate directories created in the preceding stage. It writes `data/psyling/aligned_with_estimates_v2.csv`, including the current-word estimates, the preceding-word estimates used for spillover analyses, and the baseline predictors.
+
+3. Open `analysis/emnlp2024/crossvalidation.ipynb` and run all cells. The notebook reads `data/psyling/aligned_with_estimates_v2.csv` and writes the regression results to `analysis/emnlp2024/crossvalidation_results`.
+
+4. Open `analysis/emnlp2024/analysis.ipynb` and run all cells. This notebook reads the estimate summaries and runtimes together with the cross-validation results, performs the statistical analyses, and generates the paper figures.
+
+The notebooks use paths relative to `analysis/emnlp2024`, so they should be run with that directory as their working directory. For example:
+
+```bash
+cd analysis/emnlp2024
+jupyter notebook
+```
 
 
 ### Data

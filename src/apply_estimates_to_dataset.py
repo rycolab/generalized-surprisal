@@ -14,8 +14,8 @@ simplefilter(action="ignore", category=pd.errors.PerformanceWarning)
 # --------------------------------------------------------
 DATA_FOLDER_PATH = 'data'
 ALIGNED_DATASET_PATH = f'{DATA_FOLDER_PATH}/psyling/aligned.csv'
-ESTIMATES_FOLDER_PATH = f'{DATA_FOLDER_PATH}/estimates_emnlp2024/'
-OUTPUT_PATH = f'{DATA_FOLDER_PATH}/psyling/aligned_with_estimates_23july.csv'
+ESTIMATES_FOLDER_PATH = f'{DATA_FOLDER_PATH}/estimates_aug2026/'
+OUTPUT_PATH = f'{DATA_FOLDER_PATH}/psyling/aligned_with_estimates_v2.csv'
 # --------------------------------------------------------
 
 
