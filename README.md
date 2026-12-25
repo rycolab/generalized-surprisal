@@ -2,7 +2,11 @@
 
 
 
-### Experiments and analysis
+### Participant and sentence reanalysis
+
+The [reanalysis guide](analysis/schutt/README.md) explains how to reproduce the corrected spillover predictors, crossed validation, Schütt bootstrap, Holm-adjusted comparisons and figures. [All 442 primary contrasts](analysis/schutt/results/contrasts.csv) and two sensitivity analyses are included. This analysis uses the released v2 estimates and the original participant records.
+
+### Original experiments and analysis
 
 The experiments for our [paper](https://arxiv.org/pdf/2409.10728) can be reproduced from the repository root. Create a Python environment and install the pinned dependencies first:
 
