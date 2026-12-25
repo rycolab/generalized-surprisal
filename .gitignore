@@ -165,3 +165,8 @@ cython_debug/
 
 logs/
 .claude/
+
+# External UCL/ERP archives and local bootstrap checkpoints
+/data/frank/
+/analysis/schutt/results/*.npz
+/.venv-schutt/

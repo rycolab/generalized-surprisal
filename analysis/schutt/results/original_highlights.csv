@@ -1,0 +1,263 @@
+lm,outcome,model,reference,source,mark,original_highlight
+gpt2_small,ELAN,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,ELAN,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,ELAN,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,LAN,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,LAN,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,LAN,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,N400,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,N400,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,N400,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,EPNP,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,EPNP,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,EPNP,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,P600,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,P600,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,P600,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,PNP,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,PNP,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,PNP,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,RTfirstfix,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,RTfirstfix,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,RTfirstfix,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,RTfirstpass,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,RTfirstpass,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,RTfirstpass,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,RTrightbound,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,RTrightbound,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,RTrightbound,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,self_paced_reading_time,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,self_paced_reading_time,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,self_paced_reading_time,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,ELAN,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,ELAN,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,ELAN,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,ELAN,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,ELAN,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,LAN,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,LAN,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,light blue,True
+gpt2_small,LAN,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,LAN,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,LAN,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,N400,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,N400,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,N400,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,N400,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,N400,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,EPNP,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,EPNP,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,EPNP,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,EPNP,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,EPNP,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,P600,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,P600,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,P600,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,P600,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,P600,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,PNP,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,PNP,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,medium blue,True
+gpt2_small,PNP,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,PNP,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,PNP,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,RTfirstfix,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,RTfirstfix,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,RTfirstfix,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,RTfirstfix,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,RTfirstfix,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,RTfirstpass,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,RTfirstpass,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,RTfirstpass,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,RTfirstpass,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,RTfirstpass,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,RTrightbound,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,RTrightbound,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,RTrightbound,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,RTrightbound,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,RTrightbound,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,self_paced_reading_time,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,self_paced_reading_time,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,self_paced_reading_time,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,self_paced_reading_time,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,medium blue,True
+gpt2_small,self_paced_reading_time,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,ELAN,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,ELAN,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,ELAN,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,light blue,True
+gpt2_small,ELAN,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,LAN,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,LAN,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,LAN,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,LAN,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,N400,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,N400,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,N400,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,N400,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,EPNP,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,EPNP,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,EPNP,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,EPNP,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,P600,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,P600,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,P600,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,P600,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,PNP,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,PNP,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,PNP,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,PNP,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,RTfirstfix,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,medium blue,True
+gpt2_small,RTfirstfix,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,RTfirstfix,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,RTfirstfix,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,RTfirstpass,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,RTfirstpass,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,RTfirstpass,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,RTfirstpass,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,RTrightbound,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,RTrightbound,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,light blue,True
+gpt2_small,RTrightbound,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,RTrightbound,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,self_paced_reading_time,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,self_paced_reading_time,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,self_paced_reading_time,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,gray,False
+gpt2_small,self_paced_reading_time,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_gpt2-small.eps,dark blue,True
+gpt2_small,rating_mean,S,B,prob_pred_512samples_5tokens_gpt2-small.eps,caption,True
+gpt2_small,rating_mean,P,B,prob_pred_512samples_5tokens_gpt2-small.eps,caption,True
+gpt2_small,rating_mean,I,B,prob_pred_512samples_5tokens_gpt2-small.eps,caption,True
+gpt2_small,cloze_p_smoothed,S,B,prob_pred_512samples_5tokens_gpt2-small.eps,caption,True
+gpt2_small,cloze_p_smoothed,P,B,prob_pred_512samples_5tokens_gpt2-small.eps,caption,True
+gpt2_small,cloze_p_smoothed,I,B,prob_pred_512samples_5tokens_gpt2-small.eps,caption,True
+gpt2_small,entropy,H,B,anticipatory_entropy_512samples_5tokens_gpt2-small.eps,caption,True
+gpt2_small,entropy,Q,B,anticipatory_entropy_512samples_5tokens_gpt2-small.eps,caption,True
+gpt2_small,entropy,D,B,anticipatory_entropy_512samples_5tokens_gpt2-small.eps,caption,True
+gpt2_small,entropy,L,B,anticipatory_entropy_512samples_5tokens_gpt2-small.eps,caption,True
+gpt2_small,entropy,V,B,anticipatory_entropy_512samples_5tokens_gpt2-small.eps,caption,True
+neo_125m,ELAN,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,ELAN,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,ELAN,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,LAN,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,LAN,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,LAN,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,N400,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,N400,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,N400,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,EPNP,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,EPNP,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,EPNP,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,P600,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,P600,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,P600,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,PNP,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,PNP,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,PNP,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,RTfirstfix,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTfirstfix,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTfirstfix,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTfirstpass,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTfirstpass,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTfirstpass,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTrightbound,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTrightbound,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTrightbound,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,self_paced_reading_time,S,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,self_paced_reading_time,P,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,self_paced_reading_time,I,B,ols_responsive_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,ELAN,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,ELAN,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,ELAN,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,ELAN,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,ELAN,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,LAN,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,LAN,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,light blue,True
+neo_125m,LAN,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,LAN,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,LAN,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,N400,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,N400,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,N400,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,N400,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,N400,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,EPNP,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,EPNP,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,EPNP,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,EPNP,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,EPNP,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,P600,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,P600,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,P600,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,P600,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,P600,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,PNP,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,PNP,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,PNP,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,PNP,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,PNP,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,RTfirstfix,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,RTfirstfix,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,RTfirstfix,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTfirstfix,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTfirstfix,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,RTfirstpass,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,medium blue,True
+neo_125m,RTfirstpass,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,RTfirstpass,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTfirstpass,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTfirstpass,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTrightbound,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,RTrightbound,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,RTrightbound,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTrightbound,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTrightbound,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,self_paced_reading_time,H,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,self_paced_reading_time,Q,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,self_paced_reading_time,D,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,self_paced_reading_time,V,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,self_paced_reading_time,L,B,ols_anticipatory_against_baseline_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,ELAN,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,ELAN,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,light blue,True
+neo_125m,ELAN,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,ELAN,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,LAN,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,LAN,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,LAN,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,LAN,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,N400,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,N400,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,N400,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,N400,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,EPNP,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,EPNP,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,EPNP,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,EPNP,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,P600,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,P600,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,P600,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,P600,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,PNP,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,PNP,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,light blue,True
+neo_125m,PNP,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,PNP,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,RTfirstfix,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,medium blue,True
+neo_125m,RTfirstfix,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTfirstfix,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTfirstfix,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,light blue,True
+neo_125m,RTfirstpass,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,RTfirstpass,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTfirstpass,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTfirstpass,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTrightbound,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,gray,False
+neo_125m,RTrightbound,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTrightbound,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,RTrightbound,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,self_paced_reading_time,SQ,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,light blue,True
+neo_125m,self_paced_reading_time,SD,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,self_paced_reading_time,SV,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,medium blue,True
+neo_125m,self_paced_reading_time,SL,SH,ols_against_entropy_erp_rt_512samples_5tokens_neo-125m.eps,dark blue,True
+neo_125m,rating_mean,S,B,prob_pred_512samples_5tokens_neo-125m.eps,caption,True
+neo_125m,rating_mean,P,B,prob_pred_512samples_5tokens_neo-125m.eps,caption,True
+neo_125m,rating_mean,I,B,prob_pred_512samples_5tokens_neo-125m.eps,caption,True
+neo_125m,cloze_p_smoothed,S,B,prob_pred_512samples_5tokens_neo-125m.eps,caption,True
+neo_125m,cloze_p_smoothed,P,B,prob_pred_512samples_5tokens_neo-125m.eps,caption,True
+neo_125m,cloze_p_smoothed,I,B,prob_pred_512samples_5tokens_neo-125m.eps,caption,True
+neo_125m,entropy,H,B,anticipatory_entropy_512samples_5tokens_neo-125m.eps,caption,True
+neo_125m,entropy,Q,B,anticipatory_entropy_512samples_5tokens_neo-125m.eps,caption,True
+neo_125m,entropy,D,B,anticipatory_entropy_512samples_5tokens_neo-125m.eps,caption,True
+neo_125m,entropy,L,B,anticipatory_entropy_512samples_5tokens_neo-125m.eps,caption,True
+neo_125m,entropy,V,B,anticipatory_entropy_512samples_5tokens_neo-125m.eps,caption,True
