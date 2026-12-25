@@ -44,6 +44,14 @@ The [REPLICA](https://replicaverse.org/) crossed refit statistic in [report.py](
 
 Intervals are pointwise 95% intervals. The primary Holm families contain 40 two-sided tests per ERP or reading outcome, 12 each for ratings and cloze probability and 18 for cloze entropy, including both models. The exploratory replacement analysis includes 134 new contrasts, counting 48 reversed contrasts only once. We report the expanded families separately. The no-frequency analysis uses 30 tests per outcome. The matched 60-test families additionally include the same 30 tests with frequency for each ERP or reading outcome. The change in surprisal gain is paired within each draw and adjusted over 8 reading, 12 ERP or 6 norming comparisons. The ERP timing analysis has a single family of 90 differences of differences.
 
+## Reading the plots
+
+Each bar and its dot show the same point estimate. For a model comparison this is the mean paired difference in held-out R² across the 32 observed cycles. The black lines show the pointwise 95% intervals from the corrected two-factor bootstrap. The color key applies to shaded bars. Solid blue bars for cloze and rating gains do not encode a significance level.
+
+The two scatterplots retain the original axes. Small dots show the observed means for the 1,466 eligible word positions. We order the positions by each predictor and split them into 20 groups of 73 or 74. Circles and squares show the observed and predicted group means at the same mean predictor value. The predictions include the controls and use only the population terms of the held-out GAMM. For ratings we average over respondents within each position, then over cycles. The scoring code still evaluates individual ratings. For cloze we score each position. The correlations use the ungrouped item means.
+
+The [plot data](results/prediction_plot.csv) contain only the group summaries. The [replay](prediction_plot.py) checks the underlying predictions against every cycle's score and the reported R² before grouping them for display. Sampling diagnostics, archived runtimes and predictor correlations are descriptive.
+
 ## Reproduce the analysis
 
 Follow the [input instructions](../README.md#inputs-for-a-full-refit) for the source archives, participant spreadsheets and checksums. The committed per-context estimates and aggregate tables support verification without access to those records. No weights, participant records, individual predictions or bootstrap samples are distributed here.
@@ -70,6 +78,7 @@ python verify.py
 python replica_inputs.py
 python rejection.py
 python report.py
+python prediction_plot.py
 python stability.py
 python export.py --averages
 python audit.py

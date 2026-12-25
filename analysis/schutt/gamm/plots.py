@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 from data import CLOZE, DATA, ERP, EYE, METRICS, MODELS, SPR, column
+from fit import design
 from matplotlib.font_manager import findfont
 from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
@@ -40,7 +41,7 @@ LABELS = dict(
     L="Entropy",
 )
 LM_NAMES = ["GPT-2 Small", "GPT-Neo 125M"]
-DELTA = r"$\Delta_{R^2}$"
+DELTA = r"$\Delta R^2$"
 # RGB values in the original EPSs (seaborn "light:b" under the deep palette).
 BLUES = [
     (0.298, 0.447, 0.690),
@@ -56,7 +57,7 @@ def theme(scale=1.15, context="paper", palette="deep"):
     sns.set_style("ticks", {"font.family": "Times New Roman"})
     # Fail loudly if the original font is missing.
     findfont("Times New Roman", fallback_to_default=False)
-    mpl.rcParams.update({"pdf.fonttype": 42, "mathtext.fontset": "dejavusans"})
+    mpl.rcParams.update({"pdf.fonttype": 42, "mathtext.fontset": "stix"})
 
 
 def save(fig, dest, name):
@@ -116,6 +117,10 @@ def bars(ax, rows, labels, title, show_y, *, solid=False, pcol="holm", capsize=0
             i + capsize / 2,
         ]
         ax.plot(x, y, color="black", lw=0.6)
+        # Keep near-zero estimates visible against the pale bars and reference line.
+        ax.plot(
+            row.delta, i, "o", ms=3.2, color="#162a49", mec="white", mew=0.28, zorder=4
+        )
     ax.axvline(0, color="red", ls="--", lw=0.5)
     ax.set_ylim(len(labels) - 0.5, -0.5)
     ax.set_yticks(range(len(labels)), labels)
@@ -301,7 +306,10 @@ def extensions(a, red, direct, shifts, panels, dest):
     save(fig, dest, "norm_comparisons")
 
 
-def scatter(d, lm, dest, suffix):
+def scatter(d, lm, dest, suffix, summary):
+    """Show the original axes and the held-out GAMM predictions by predictor bin."""
+    _, _, keep = design(d, rt=False)
+    d = d.loc[keep]
     theme()
     fig, axes = plt.subplots(2, 2, figsize=(5, 5))
     for i, k in enumerate("SP"):
@@ -310,9 +318,13 @@ def scatter(d, lm, dest, suffix):
             ax = axes[i, j]
             x = d[measure].to_numpy()
             assert (x > 0).all() and (y > 0).all()
-            sns.scatterplot(x=x, y=y, ax=ax, color=BLUES[0])
+            sns.scatterplot(
+                x=x, y=y, ax=ax, color=BLUES[0], alpha=0.48, s=13, linewidth=0
+            )
             if i:
-                ax.set_xlabel(TITLES[measure], labelpad=5)
+                ax.set_xlabel(
+                    "Predictability rating" if j else TITLES[measure], labelpad=5
+                )
             else:
                 ax.set_xticks([])
             if j:
@@ -320,7 +332,12 @@ def scatter(d, lm, dest, suffix):
             else:
                 ax.set_ylabel(LABELS[k], labelpad=3 if i else 5)
             ax.set_xlim((1, 5) if j else (0, 1))
-            ax.set_ylim((0, 1) if i else (0, max(25, y.max())))
+            # Leave enough room for the bin markers on the zero boundary.
+            ax.set_ylim((-0.022, 1.022) if i else (-0.5, max(25, y.max() + 0.5)))
+            if i:
+                ax.set_yticks(np.linspace(0, 1, 6) if j == 0 else [])
+            elif not j:
+                ax.set_yticks(np.arange(0, ax.get_ylim()[1] + 0.01, 5))
             ax.text(
                 0.05 if i else 0.68,
                 0.95,
@@ -330,33 +347,41 @@ def scatter(d, lm, dest, suffix):
                 transform=ax.transAxes,
                 fontsize=10,
             )
-            lines = []
-            order = np.argsort(x)
-            for logy, logx, color in [
-                (False, False, "#cdeac0"),
-                (False, True, "#d4cdf4"),
-                (True, False, "#ffac81"),
-                (True, True, "#efe9ae"),
-            ]:
-                X = np.log(x) if logx else x
-                Y = np.log(y) if logy else y
-                values = np.polyval(np.polyfit(X, Y, 1), X)
-                if logy:
-                    values = np.exp(values)
-                lines += ax.plot(x[order], values[order], color=color)
+            bins = summary[
+                (summary.lm == lm) & (summary.model == k) & (summary.outcome == measure)
+            ].sort_values("bin")
+            order = np.argsort(y, kind="stable")
+            groups = np.array_split(order, 20)
+            np.testing.assert_array_equal(bins.bin, np.arange(20))
+            np.testing.assert_array_equal(bins["items"], list(map(len, groups)))
+            np.testing.assert_allclose(bins.predictor, [y[ix].mean() for ix in groups])
+            np.testing.assert_allclose(bins.observed, [x[ix].mean() for ix in groups])
+            lo, hi = ax.get_xlim()
+            assert bins.predicted.between(lo, hi).all()
+            (obs,) = ax.plot(
+                bins.observed,
+                bins.predictor,
+                "o-",
+                color="#163c6a",
+                markersize=3,
+                lw=1.1,
+                label="Observed",
+            )
+            (pred,) = ax.plot(
+                bins.predicted,
+                bins.predictor,
+                "s--",
+                color="#bc471b",
+                markersize=3,
+                lw=1.3,
+                label="Held-out GAMM",
+            )
     fig.legend(
-        lines,
-        [
-            r"$\widehat{Y}^{(m)} = \alpha + \beta X^{(m)}$",
-            r"$\widehat{Y}^{(m)} = \alpha + \beta \log X^{(m)}$",
-            r"$\log \widehat{Y}^{(m)} = \alpha + \beta X^{(m)}$",
-            r"$\log \widehat{Y}^{(m)} = \alpha + \beta \log X^{(m)}$",
-        ],
+        handles=[obs, pred],
         loc="upper center",
         ncol=2,
-        bbox_to_anchor=(0.54, 1.1),
-        fontsize=9,
-        markerscale=1.5,
+        bbox_to_anchor=(0.54, 1.06),
+        fontsize=10,
         frameon=True,
         fancybox=True,
         shadow=True,
@@ -515,9 +540,10 @@ def stability(d, out, dest):
 
 def render(out, dest, d, stimuli, diagnostics=True):
     dest.mkdir(exist_ok=True, parents=True)
+    summary = pd.read_csv(out / "prediction_plot.csv")
     for lm, suffix in zip(MODELS, ["", "_neo"]):
         primary(d, dest, lm, suffix)
-        scatter(stimuli, lm, dest, suffix)
+        scatter(stimuli, lm, dest, suffix, summary)
     extensions(
         d,
         *(

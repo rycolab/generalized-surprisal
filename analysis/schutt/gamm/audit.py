@@ -70,6 +70,22 @@ def check():
             assert_close(a.holm_all, adjust(a.p))
     d = frames["contrasts"]
     assert d.outcome.nunique() == 13
+    bins = pd.read_csv(OUT / "prediction_plot.csv")
+    assert len(bins) == 160
+    assert np.isfinite(bins[["predictor", "observed", "predicted"]]).all().all()
+    for lm in MODELS:
+        for term in ("S", "P"):
+            for outcome in ("rating_mean", "cloze_p_smoothed"):
+                panel = bins.query(
+                    "lm == @lm and model == @term and outcome == @outcome"
+                )
+                np.testing.assert_array_equal(panel.bin, np.arange(20))
+                assert panel.predictor.is_monotonic_increasing
+                assert panel["items"].isin([73, 74]).all()
+                row = d.query(
+                    "lm == @lm and model == @term and outcome == @outcome and reference == 'B'"
+                )
+                assert panel["items"].sum() == row.words.item()
     direct = frames["vs_surprisal"]
     union = pd.concat([d, direct], ignore_index=True)
     union["pair"] = [
