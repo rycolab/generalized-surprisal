@@ -4,11 +4,11 @@
 
 ### Participant and sentence reanalysis
 
-The [reanalysis guide](analysis/schutt/README.md) explains how to reproduce the corrected spillover predictors, crossed validation, Schütt bootstrap, Holm-adjusted comparisons and figures. [All 442 primary contrasts](analysis/schutt/results/contrasts.csv) and two sensitivity analyses are included. This analysis uses the released v2 estimates and the original participant records.
+The [revised analysis](analysis/schutt/gamm/README.md) uses the de Varda participant data, corrected sequence entropy, additive mixed models, REPLICA's Schütt two-factor bootstrap and Holm-adjusted comparisons. See [all primary results](analysis/schutt/gamm/results/contrasts.csv), [direct comparisons with surprisal](analysis/schutt/gamm/results/vs_surprisal.csv) and [figures](analysis/schutt/gamm/figures/). The [previous analysis](analysis/schutt/README.md) remains available for comparison.
 
 ### Original experiments and analysis
 
-The experiments for our [paper](https://arxiv.org/pdf/2409.10728) can be reproduced from the repository root. Create a Python environment and install the pinned dependencies first:
+The archived estimates and notebooks for our [paper](https://arxiv.org/pdf/2409.10728) remain available. The current sampling code corrects sequence entropy, so a fresh run will differ from the archived values. To run the pipeline from the repository root, create a Python environment and install the pinned dependencies first:
 
 ```bash
 python3 -m venv .venv

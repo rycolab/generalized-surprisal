@@ -16,6 +16,42 @@ except ImportError:
 
 
 
+@torch.no_grad()
+def fixed_path_logprobs(model, context_ids, n_samples, length, generator, batch_size):
+    """Sample exactly L tokens from p, including the end token like any other.
+
+    The returned log probabilities are in nats. This is the fixed-horizon
+    convention of REPLICA's ContinuationEntropyLM. A separate generator keeps
+    these draws independent of the nonempty sequences used for cosine IV.
+    """
+    if min(n_samples, length, batch_size) < 1:
+        raise ValueError("Positive sample count, horizon and batch size required")
+    chunks = []
+    for start in range(0, n_samples, batch_size):
+        size = min(batch_size, n_samples - start)
+        current = context_ids.unsqueeze(0).repeat(size, 1)
+        total = torch.zeros(size, device=current.device, dtype=torch.float64)
+        past = None
+        for _ in range(length):
+            out = model(current, past_key_values=past, use_cache=True)
+            past = out.past_key_values
+            logp = out.logits[:, -1, :].double().log_softmax(dim=-1)
+            current = torch.multinomial(logp.exp(), 1, generator=generator)
+            total += logp.gather(1, current).squeeze(1)
+        chunks.append(total)
+    return torch.cat(chunks)
+
+
+def stopped_logprobs(logits, tokens, eos):
+    """Score the actual stopped IV paths, counting the first EOS exactly once."""
+    if logits.shape[:2] != tokens.shape:
+        raise ValueError("Expected one logit vector per sampled token")
+    end = tokens.eq(eos)
+    padding = end.cumsum(1) - end.long() > 0
+    logp = logits.log_softmax(-1).gather(2, tokens.unsqueeze(-1)).squeeze(-1)
+    return logp.masked_fill(padding, 0.0)
+
+
 class Scorer:
 
     def __init__(self, model_name_or_path: str, device: Optional[str] = "cuda"):
@@ -236,6 +272,7 @@ class SamplingScorer(Scorer):
         torch.manual_seed(self.seed)
         np.random.seed(self.seed)
         input_tokenized = defaultdict(list)
+        path_rng = torch.Generator(device=self.device).manual_seed(self.seed + 1)
         start_ind = 0
 
         while True:
@@ -268,24 +305,13 @@ class SamplingScorer(Scorer):
                     begin_suppress_tokens=[self.tokenizer.eos_token_id] if suppress_eos else None
                 )
 
-                # compute log probabilities of sampled tokens
-                logits = torch.stack(outputs.logits)  # (max_new_tokens, n_samples, vocab)
-                logits = logits.transpose(0, 1).contiguous()  # (n_samples, max_new_tokens, vocab)
-                standard_logprobs_all = torch.nn.functional.log_softmax(logits, dim=2)
-                standard_logprobs = torch.gather(
-                    standard_logprobs_all, 
-                    dim=2, 
-                    index=outputs.sequences[:, range(len(context_ids), len(context_ids)+max_new_tokens)].unsqueeze(-1)
-                ).squeeze(-1)
+                # generate can stop before the cap if every path has ended.
+                tokens = outputs.sequences[:, t:]
+                eos = self.tokenizer.eos_token_id
+                standard_logprobs = stopped_logprobs(torch.stack(outputs.logits, 1), tokens, eos)
                 assert torch.isfinite(standard_logprobs).all()
-
-                if importance_temp != 1: # compute probabilities for importance sampling
-                    proposal_logprobs_all = torch.nn.functional.log_softmax(logits / importance_temp, dim=2)
-                    proposal_logprobs = torch.gather(
-                        proposal_logprobs_all, 
-                        dim=2, 
-                        index=outputs.sequences[:, range(len(context_ids), len(context_ids)+max_new_tokens)].unsqueeze(-1)
-                    ).squeeze(-1)
+                if importance_temp != 1:
+                    proposal_logprobs = stopped_logprobs(torch.stack(outputs.scores, 1), tokens, eos)
                     assert torch.isfinite(proposal_logprobs).all()
 
                 # alternative does not include context tokens
@@ -351,21 +377,20 @@ class SamplingScorer(Scorer):
                 # sequence-level scores
                 # if max_new_tokens > 1:
                 
-                standard_logprobs_sequence = torch.sum(standard_logprobs.double(), dim=1)  # todo: ignore every token after the first EOS token
+                standard_logprobs_sequence = torch.sum(standard_logprobs.double(), dim=1)
                 assert torch.isfinite(standard_logprobs_sequence).all()
 
                 # sequence probabilities and surprisals as numpy arrays; to be used for (log)probability-based metrics
                 seq_probs_np = torch.exp(standard_logprobs_sequence).cpu().numpy()
                 seq_surprisals_np = - (standard_logprobs_sequence / torch.tensor(2).log()).cpu().numpy()
                 # seq_surprisals_np = standard_logprobs_sequence.cpu().numpy()
-                assert all(seq_probs_np) != 0
 
                 # calculate sequence-level importance weights
                 if importance_temp != 1:
-                    proposal_logprobs_sequence = torch.sum(proposal_logprobs.double(), dim=1)  # todo: ignore every token after the first EOS token
+                    proposal_logprobs_sequence = torch.sum(proposal_logprobs.double(), dim=1)
                     assert torch.isfinite(proposal_logprobs_sequence).all()
                     importance_weights_sequence = torch.exp(standard_logprobs_sequence - proposal_logprobs_sequence)
-                    assert importance_weights_sequence.all()
+                    assert torch.isfinite(importance_weights_sequence).all()
                 else:
                     importance_weights_sequence = None
 
@@ -636,34 +661,27 @@ class SamplingScorer(Scorer):
                 #     if bootstrap:
                 #         summary_stats['prob_when_in_first_5_tokens'].append(self.bootstrap(seq_probs_np * target_in_first_5_tokens * importance_weights_sequence.cpu().numpy()))
                 # --------------------------------------------------------------------------------------------------
+                # Entropy and collision probability always target the original
+                # distribution, even if IV generation is truncated or tempered.
                 t26 = time.time()
-                # --------------------------------------------------------------------------------------------------
-                if importance_temp == 1:
-                    scores['sequence_entropy'].append(np.mean(seq_surprisals_np))
-                    t27 = time.time()
-                    if bootstrap:
-                        summary_stats['sequence_entropy'].append(self.bootstrap(seq_surprisals_np))
-                else:
-                    scores['sequence_entropy'].append(np.mean(seq_surprisals_np * importance_weights_sequence.cpu().numpy()))
-                    t27 = time.time()
-                    if bootstrap:
-                        summary_stats['sequence_entropy'].append(self.bootstrap(seq_surprisals_np * importance_weights_sequence.cpu().numpy()))
-                # --------------------------------------------------------------------------------------------------
+                path_logp = fixed_path_logprobs(
+                    self.model, context_ids, n_samples, max_new_tokens,
+                    path_rng, self.bsize_seq_scores
+                ).cpu().numpy()
+                path_seconds = time.time() - t26
+                path_bits = -path_logp / np.log(2)
+                scores['sequence_entropy'].append(path_bits.mean())
+                t27 = time.time()
+                if bootstrap:
+                    summary_stats['sequence_entropy'].append(self.bootstrap(path_bits))
+
                 t28 = time.time()
-                # --------------------------------------------------------------------------------------------------
-                if importance_temp == 1:
-                    scores['sequence_expected_prob'].append(np.mean(seq_probs_np))
-                    t29 = time.time()
-                    if bootstrap:
-                        summary_stats['sequence_expected_prob'].append(self.bootstrap(seq_probs_np))
-                else:
-                    scores['sequence_expected_prob'].append(np.mean(seq_probs_np * importance_weights_sequence.cpu().numpy()))
-                    t29 = time.time()
-                    if bootstrap:
-                        summary_stats['sequence_expected_prob'].append(self.bootstrap(seq_probs_np * importance_weights_sequence.cpu().numpy()))
-                # --------------------------------------------------------------------------------------------------
-                
-                
+                path_probs = np.exp(path_logp)
+                scores['sequence_expected_prob'].append(path_probs.mean())
+                t29 = time.time()
+                if bootstrap:
+                    summary_stats['sequence_expected_prob'].append(self.bootstrap(path_probs))
+
                 # Collect runtimes
                 runtimes['when_in_sequence'] = np.concatenate((runtimes['when_in_sequence'], np.array([t_shared+(t7-t6)+(t8-t7)])))
                 runtimes['when_first_token'] = np.concatenate((runtimes['when_first_token'], np.array([t_shared+(t7-t6)+(t10-t9)])))
@@ -683,8 +701,8 @@ class SamplingScorer(Scorer):
                 # runtimes['prob_when_in_first_3_tokens'] = np.concatenate((runtimes['prob_when_in_first_3_tokens'], np.array([t_shared+(t7-t6)+(t24-t23)])))
                 # runtimes['prob_when_in_first_4_tokens'] = np.concatenate((runtimes['prob_when_in_first_4_tokens'], np.array([t_shared+(t7-t6)+(t25-t24)])))
                 # runtimes['prob_when_in_first_5_tokens'] = np.concatenate((runtimes['prob_when_in_first_5_tokens'], np.array([t_shared+(t7-t6)+(t26-t25)])))
-                runtimes['sequence_entropy'] = np.concatenate((runtimes['sequence_entropy'], np.array([t_shared+(t7-t6)+(t27-t26)])))
-                runtimes['sequence_expected_prob'] = np.concatenate((runtimes['sequence_expected_prob'], np.array([t_shared+(t7-t6)+(t29-t28)])))
+                runtimes['sequence_entropy'] = np.concatenate((runtimes['sequence_entropy'], np.array([t27-t26])))
+                runtimes['sequence_expected_prob'] = np.concatenate((runtimes['sequence_expected_prob'], np.array([path_seconds+(t29-t28)])))
 
             input_tokenized['offset_mapping'].extend([(i + start_ind, j + start_ind) for i, j in encodings['offset_mapping'][offset:]])
             input_tokenized["input_ids"].extend(encodings['input_ids'][offset:])

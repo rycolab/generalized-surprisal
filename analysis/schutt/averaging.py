@@ -5,14 +5,20 @@ import pandas as pd
 from fit import GROUPS, ORIG, OUT, SEED, inputs, partition
 
 
-def compare(group):
+def compare(group, checkpoint=None):
     """Average within a held-out participant group at each word, weighting by trial count."""
     _, models, _, sent, _, stats, count, readers = inputs(group)
     r, s = stats.shape[0], sent.max() + 1
     rng = np.random.default_rng([SEED, list(GROUPS).index(group), 0, 0])
-    with np.load(OUT / (group + ".npz")) as z:
+    with np.load(checkpoint or OUT / (group + ".npz")) as z:
         trial = z["original"]
-        assert list(z["models"]) == list(models) and len(trial) == ORIG
+        if checkpoint is not None:
+            names = list(z["models"])
+            models = {m: cols for m, cols in models.items() if "full:" + m in names}
+            trial = trial[:, [names.index("full:" + m) for m in models]]
+        else:
+            assert list(z["models"]) == list(models)
+        assert len(trial) == ORIG
     labels = GROUPS[group]
     n = len(labels)
     total = stats.sum((0, 1))

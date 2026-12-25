@@ -1,3 +1,7 @@
+# Earlier analysis
+
+The [current analysis](gamm/README.md) uses generalized additive mixed models for every outcome, corrected sequence entropy and REPLICA’s crossed inference. The results below document the earlier linear regressions and GAM sensitivity checks.
+
 # Predicting responses from new participants and new sentences
 
 This reanalysis of [Giulianelli, Opedal and Cotterell (2024)](https://aclanthology.org/2024.findings-emnlp.682/) uses the released v2 language model estimates. It recovers the participant records, fits paired linear and generalized additive models and uses the [Schütt et al. (2023) two-factor bootstrap](https://doi.org/10.7554/eLife.82566). It leaves the 2024 notebooks available for comparison.

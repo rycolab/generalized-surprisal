@@ -3,7 +3,7 @@ import numpy as np
 import torch
 from scipy import spatial
 
-from measures import SamplingScorer
+from measures import SamplingScorer, fixed_path_logprobs, stopped_logprobs
 
 
 def test_logits_transpose():
@@ -121,9 +121,49 @@ def test_eos_suppressed_at_first_step():
         assert (mask.sum() == 0) == (first == eos)
 
 
+def test_stopped_paths():
+    # Includes early termination, padding, a full path and a one-step batch.
+    scores = torch.tensor([[[.1, .9], [.2, .8], [.3, .7]],
+                           [[.4, .6], [.5, .5], [.6, .4]],
+                           [[.7, .3], [.8, .2], [.9, .1]]])
+    tokens = torch.tensor([[1, 0, 0], [1, 1, 1], [0, 0, 0]])
+    p = stopped_logprobs(scores.log(), tokens, 0)
+    torch.testing.assert_close(p.sum(1).exp(), torch.tensor([.9*.2, .6*.5*.4, .7]))
+    one = stopped_logprobs(scores[:,:1].log(), torch.zeros(3,1,dtype=torch.long), 0)
+    torch.testing.assert_close(one.exp(), scores[:,:1,0])
+
+
+def test_fixed_length_paths():
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    class TinyModel:
+        def __call__(self, x, past_key_values, use_cache):
+            assert use_cache
+            if past_key_values is None:
+                probs = torch.tensor([[.75, .25]], dtype=torch.float64).repeat(len(x), 1)
+            else:
+                # Even token zero (EOS) must be followed by a real second draw.
+                probs = torch.tensor([[.6, .4], [.1, .9]], dtype=torch.float64)[x[:, -1]]
+            return SimpleNamespace(logits=probs.log()[:,None,:], past_key_values=True)
+
+    draws = [torch.tensor([[0],[1]]), torch.tensor([[1],[0]]),
+             torch.tensor([[0]]), torch.tensor([[0]])]
+    def draw(p, n, generator):
+        assert n == 1
+        torch.testing.assert_close(p.sum(1), torch.ones(len(p), dtype=p.dtype))
+        return draws.pop(0)
+    with patch("torch.multinomial", side_effect=draw):
+        actual = fixed_path_logprobs(TinyModel(), torch.tensor([0]), 3, 2, torch.Generator(), 2)
+    assert not draws
+    np.testing.assert_allclose(actual.numpy(), np.log([.75*.4, .25*.1, .75*.6]))
+
+
 if __name__ == '__main__':
     test_logits_transpose()
     test_top_k_is_explicit()
     test_all_eos_samples_are_dropped()
     test_eos_suppressed_at_first_step()
+    test_stopped_paths()
+    test_fixed_length_paths()
     print('ok')

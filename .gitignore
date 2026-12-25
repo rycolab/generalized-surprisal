@@ -172,3 +172,8 @@ logs/
 /.venv-schutt/
 /analysis/schutt/results/no_frequency/*.npz
 /analysis/schutt/results/gam/*.npz
+
+# Refit checkpoints, native library and local predictor cache
+/analysis/schutt/gamm/work/
+/analysis/schutt/gamm/moment.so
+/analysis/schutt/gamm/replica-store.csv
