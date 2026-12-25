@@ -170,3 +170,4 @@ logs/
 /data/frank/
 /analysis/schutt/results/*.npz
 /.venv-schutt/
+/analysis/schutt/results/no_frequency/*.npz

@@ -2,7 +2,31 @@
 
 This reanalysis of [Giulianelli, Opedal and Cotterell (2024)](https://aclanthology.org/2024.findings-emnlp.682/) uses the released v2 language model estimates. It recovers the participant records, fits paired OLS models and uses the [Schütt et al. (2023) two-factor bootstrap](https://doi.org/10.7554/eLife.82566). It leaves the 2024 notebooks available for comparison.
 
-**What holds up?** For both models, probability predicts cloze probability better than surprisal. Surprisal predicts individual ratings better than probability. All five anticipatory measures improve prediction of cloze entropy over the controls. With Holm correction, 37 of 442 primary comparisons pass at 0.05, all for cloze or ratings. None passes for ERPs or reading times. For GPT-2 Small the smallest adjusted reading-time p-value is 0.056, comparing surprisal and information value for first-pass time.
+**What holds up?** Surprisal has the highest held-out R² among the eight measures for all four reading times with both language models. Each of the eight gains over the frequency-adjusted controls has unadjusted p < 0.05. None survives Holm correction across the 40 primary comparisons per outcome. Of 442 primary comparisons, 37 pass at 0.05, all for cloze or ratings. Probability predicts cloze probability better than surprisal, and the ranking reverses for individual ratings.
+
+### Replacing surprisal
+
+[Reading times](figures/vs_reading.pdf) · [ERPs](figures/vs_erp.pdf) · [Cloze and ratings](figures/vs_judgements.pdf) · [Full data](results/vs_surprisal.csv)
+
+The direct comparison subtracts the held-out R² of controls plus surprisal from the held-out R² of the same controls plus one alternative. For reading times, both preceding values of the measure are replaced too. We subtract within every matched cycle and bootstrap draw before estimating the standard error. This answers a different question from adding a measure to a regression that already includes surprisal. Points to the right of zero favor the alternative. Intervals are pointwise 95% intervals. An interval spanning zero does not establish equivalence.
+
+The 182 paired differences cover seven alternatives, 13 outcomes and two language models. Of these, 48 reverse a comparison already in the primary tables. The other 134 use the same saved fits. For this exploratory analysis we apply Holm correction within each outcome to the union of old and new tests, counting reverse comparisons once. This gives 50 tests per reading-time or ERP outcome, 22 each for ratings and cloze probability, and 32 for cloze entropy. The primary tables retain their original families. The column holm_expanded_all also gives a single correction over all 576 unique tests.
+
+Surprisal leads in all 56 reading-time comparisons. Only the difference from GPT-2 expected next-token information value for right-bounded time passes the expanded within-outcome correction (p = 0.043, joint correction across all 576 tests p = 0.445). Alternatives lead in 19 of 84 ERP comparisons, with no significant difference after correction. The cloze entropy panel compares associations with the observed words. Responsive measures require the target and cannot be computed from the context alone.
+
+### Removing frequency
+
+[Matched reading-time estimates](figures/frequency.pdf) · [Paired changes](results/no_frequency/surprisal_gains.csv) · [All refits](results/no_frequency/contrasts.csv) · [Direct comparisons](results/no_frequency/vs_surprisal.csv)
+
+We remove log frequency at the target and both preceding positions wherever those lags apply. We keep length, position, the original complete cases, participants, seeds, fold assignments and bootstrap draws. Surprisal still ranks first for all eight reading-time and language model combinations. Its gain over the reduced controls passes the same 40-test correction for first-pass time with both models and right-bounded time with GPT-2. These three gains also pass with the expanded 50-test families. None passes a joint correction over the 442 reduced-model comparisons.
+
+The last reading-time panel subtracts the gain with frequency from the gain without it within every cycle and resample. All eight changes are positive. Every pointwise 95% interval for the change includes zero. We apply Holm to those eight paired tests together. A larger gain over weaker controls need not imply a better absolute prediction.
+
+[ERP gains with and without frequency](figures/frequency_erp.pdf) · [ERP replacements without frequency](figures/vs_erp_no_frequency.pdf)
+
+Surprisal ranks first for 5 of 12 ERP and language model combinations with frequency and 6 without it. No gain over controls passes Holm correction in either analysis. When frequency is omitted, GPT-Neo surprisal outperforms sequence entropy and expected sequence IV for N400 in the expanded within-outcome tests (adjusted p = 0.033 and 0.041). Neither comparison passes joint correction over 576 tests.
+
+The paired gain from adding surprisal increases for N400 in both models and LAN in GPT-Neo after Holm correction across the 12 ERP changes. When all 20 changes are corrected together, only GPT-Neo N400 passes (adjusted p = 0.047). The columns holm_task and holm_all in surprisal_gains.csv give these separate and joint adjustments. A change in gain compares two differences. It can be estimated more precisely than either one alone.
 
 ## Quick verification
 
@@ -18,7 +42,7 @@ python analysis/schutt/figures.py
 python analysis/schutt/tables.py
 ```
 
-These commands check the statistics in the CSV files, regenerate the eight vector figures under [figures](figures/) and write [comparisons.tex](comparisons.tex). The TeX fragment uses the manuscript's GPT model and delta R-squared macros. Copy it into the paper root and the PDFs into the paper's figures/reanalysis directory. The full refit below also checks the participant records and an independent implementation of the regressions.
+These commands check the statistics in the CSV files, regenerate the fourteen figures with embedded STIX serif fonts under [figures](figures/) and write [comparisons.tex](comparisons.tex). The TeX fragment uses the manuscript's GPT model and delta R-squared macros. Copy it into the paper root and the PDFs into the paper's figures/reanalysis directory. The full refit below also checks the participant records and an independent implementation of the regressions.
 
 ## Inputs for a full refit
 
@@ -38,11 +62,15 @@ If the norming repository is already on disk, point the environment variable PRE
 ```bash
 python analysis/schutt/data.py
 python analysis/schutt/fit.py
+python analysis/schutt/fit.py --no-frequency
+python analysis/schutt/frequency.py
 python analysis/schutt/check.py
 python analysis/schutt/averaging.py
 python analysis/schutt/figures.py
 python analysis/schutt/tables.py
 ```
+
+The first fit saves all models, including the single-predictor fits needed for the direct comparisons. The second uses the same sampling scheme for the five primary data groups and writes under results/no_frequency. The frequency script uses both sets of local arrays to calculate the paired changes in surprisal gains for the eight reading-time and twelve ERP combinations.
 
 The default refit uses six worker processes and 5,000 resamples per scheme. Use --jobs 1 to run on a single worker. A smoke test can use --draws 10 --folder /tmp/schutt-smoke. Small runs may have nonpositive variance estimates and cannot replace the paper tables. The seed is 46103, with separate deterministic streams for each task, resampling scheme and draw. Run with Python assertions enabled.
 
@@ -76,6 +104,8 @@ The intervals are pointwise 95% t intervals. The reference degrees of freedom ar
 | File under results/ | Contents |
 | --- | --- |
 | [contrasts.csv](results/contrasts.csv) | 442 primary paired contrasts, 13 outcomes and two language models |
+| [vs_surprisal.csv](results/vs_surprisal.csv) | 182 replacements, positive for better performance than surprisal, with in_primary and holm_expanded |
+| [no_frequency/](results/no_frequency/) | Matched refits, direct replacements and paired changes in surprisal gains |
 | [cloze_panels.csv](results/cloze_panels.csv) | 30 disjoint-panel comparisons |
 | [including_skips.csv](results/including_skips.csv) | 120 eye-tracking comparisons with skips retained |
 | [averaging.csv](results/averaging.csv) | Trial and held-out group-mean scores for the same predictions, averaged over 32 cycles |

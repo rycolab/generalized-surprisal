@@ -40,13 +40,19 @@ K = 4
 ORIG = 32
 
 
-def design(d, rt):
+def design(d, rt, frequency=True):
     """Use the same design rows and same folds for both LMs and all models."""
     lags = ["", "_prev", "_prev_prev"] if rt else [""]
     cols = ["context_length"] + [
         k + lag for lag in lags for k in ("length", "Subtlex_log10")
     ]
-    baseline = list(range(1 + len(cols)))  # intercept
+    # Define the analysis sample with the full set of columns in both runs.
+    # The sensitivity fit drops frequency (including both lags) from every model.
+    baseline = [0] + [
+        i
+        for i, k in enumerate(cols, 1)
+        if frequency or not k.startswith("Subtlex_log10")
+    ]
     models = {"B": baseline}
     for lm in MODELS:
         idx = {}
@@ -139,11 +145,11 @@ def cv(x, models, split, y_stats):
     return np.asarray(scores)
 
 
-def inputs(group):
+def inputs(group, frequency=True):
     """Each dense summary has shape (readers, words, 1 + 2 * outcomes)."""
     d = stimuli()
     rt = group in ("eye", "spr", "skips")
-    x, models, keep = design(d, rt)
+    x, models, keep = design(d, rt, frequency)
     sent = pd.factorize(d.sent_id[keep], sort=True)[0]
     strata = None
     if group in ("cloze", "panels"):
@@ -180,8 +186,8 @@ def inputs(group):
 # Verify the actual scores of every cycle before writing any results.
 @np.errstate(invalid="ignore", over="ignore", divide="ignore")
 def run(job):
-    group, B, folder = job
-    x, models, keep, sent, y, stats, count, readers = inputs(group)
+    group, B, folder, frequency = job
+    x, models, keep, sent, y, stats, count, readers = inputs(group, frequency)
     R, S = sum(map(len, readers)), sent.max() + 1
     sentences = [np.arange(S)]
     print(group, len(x), count, R, S, flush=True)
@@ -278,9 +284,35 @@ def holm(p):
     ]
 
 
-def report(folder):
-    rows = []
-    for group, labels in GROUPS.items():
+def substitutions(folder, primary, direct):
+    """Compare B + X to B + S. Keep the primary analysis intact."""
+
+    # Count X vs S and S vs X once when expanding the Holm families.
+    def keys(d):
+        return [
+            (y, lm, *sorted((left, right)))
+            for y, lm, left, right in zip(d.outcome, d.lm, d.model, d.reference)
+        ]
+
+    all_tests = pd.concat([primary, direct], ignore_index=True)
+    all_tests["key"] = keys(all_tests)
+    union = all_tests.drop_duplicates("key").copy()
+    assert len(direct) == 182 and len(union) == 576
+    union["adjusted"] = union.groupby("outcome").p.transform(holm)
+    union["global"] = holm(union.p)
+    by_key = union.set_index("key")
+    direct = direct.copy()
+    direct["holm_expanded"] = [by_key.at[k, "adjusted"] for k in keys(direct)]
+    direct["holm_expanded_all"] = [by_key.at[k, "global"] for k in keys(direct)]
+    direct["in_primary"] = pd.Series(keys(direct)).isin(keys(primary)).to_numpy()
+    assert direct.in_primary.sum() == 48
+    direct.to_csv(folder / "vs_surprisal.csv", index=False)
+
+
+def report(folder, groups=GROUPS):
+    rows, direct = [], []
+    for group in groups:
+        labels = GROUPS[group]
         z = np.load(folder / (group + ".npz"))
         r, s = int(z["readers"]), int(z["sentences"])
         # Conservative df for the stratified norming tasks.
@@ -290,14 +322,18 @@ def report(folder):
         z.close()
         for col, label in enumerate(labels):
             for lm in MODELS:
-                for left, right in contrasts(label):
+                # All single-measure regressions were fit on identical observations.
+                pairs = [(rows, x, y) for x, y in contrasts(label)]
+                if group not in ("panels", "skips"):
+                    pairs.extend((direct, x, "S") for x in METRICS if x != "S")
+                for dest, left, right in pairs:
                     a, b = [
                         names.index("B" if k == "B" else lm + ":" + k)
                         for k in (left, right)
                     ]
                     dif = draws[..., a, col] - draws[..., b, col]
                     diff = orig[:, a, col] - orig[:, b, col]
-                    rows.append(
+                    dest.append(
                         dict(
                             group=group,
                             outcome=label,
@@ -320,6 +356,8 @@ def report(folder):
         {"skips": "including_skips", "panels": "cloze_panels"}
     ).fillna("contrasts")
     for name, sub in table.groupby(families):
+        if name == "contrasts":
+            substitutions(folder, sub, pd.DataFrame(direct))
         sub = sub.copy()
         sub["holm_all"] = holm(sub.p)
         # Sensitivity when the joint cap and single-factor floor cross.
@@ -350,12 +388,26 @@ if __name__ == "__main__":
     parser.add_argument("--draws", type=int, default=5000)
     parser.add_argument("--jobs", type=int, default=6)
     parser.add_argument("--folder", type=Path, default=OUT)
+    parser.add_argument(
+        "--no-frequency",
+        action="store_true",
+        help="Remove all frequency terms on matched primary trials.",
+    )
     args = parser.parse_args()
     if args.draws < 2 or args.jobs < 1:
         parser.error("use at least two draws and one worker")
     if args.draws != 5000 and args.folder.resolve() == OUT:
         parser.error("use --folder for experiments with a different draw count")
+    groups = list(GROUPS)
+    if args.no_frequency:
+        groups = [g for g in groups if g not in ("panels", "skips")]
+        args.folder = args.folder / "no_frequency"
     args.folder.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
-        list(pool.map(run, [(g, args.draws, args.folder) for g in GROUPS]))
-    report(args.folder)
+        list(
+            pool.map(
+                run,
+                [(g, args.draws, args.folder, not args.no_frequency) for g in groups],
+            )
+        )
+    report(args.folder, groups)

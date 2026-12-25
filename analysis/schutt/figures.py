@@ -25,20 +25,24 @@ NAMES = {
     "P": "Probability",
     "I": "Information value",
     "H": "Next-token entropy",
-    "Q": "Expected probability",
-    "D": "Expected token IV",
+    "Q": "Expected next-token probability",
+    "D": "Expected next-token IV",
     "L": "Sequence entropy",
     "V": "Expected sequence IV",
 }
 mpl.rcParams.update(
     {
-        "font.size": 9,
-        "font.family": "DejaVu Sans",
+        # Use the Times-style faces bundled with Matplotlib on every platform.
+        "font.size": 10,
+        "font.family": "STIXGeneral",
+        "mathtext.fontset": "stix",
+        "mathtext.fallback": None,
+        "axes.labelsize": 10.5,
         "axes.spines.top": False,
         "axes.spines.right": False,
         "axes.spines.left": False,
         "axes.spines.bottom": False,
-        "axes.titlesize": 10,
+        "axes.titlesize": 11,
         "axes.titleweight": "bold",
         "axes.titlecolor": INK,
         "axes.labelcolor": INK,
@@ -61,34 +65,38 @@ def finish(fig, name):
     fig.savefig(
         DEST / (name + ".pdf"),
         bbox_inches="tight",
-        pad_inches=0.035,
+        pad_inches=0.045,
+        dpi=360,
         metadata={"CreationDate": None},
     )
     plt.close(fig)
 
 
 def interval(ax, row, y, i, scale=1):
-    ax.plot([row.lo * scale, row.hi * scale], [y, y], color=COLORS[i], lw=1.15)
+    assert np.isfinite([row.lo, row.delta, row.hi]).all()
+    assert row.lo <= row.delta <= row.hi
+    ax.plot([row.lo * scale, row.hi * scale], [y, y], color=COLORS[i], lw=1.1)
     ax.plot(
         row.delta * scale, y, MARKS[i], color=COLORS[i], ms=4.2, mec="white", mew=0.4
     )
 
 
-def legend(fig, labels, cols):
+def legend(fig, labels, cols, start=0):
     handles = [
         Line2D([], [], color=COLORS[i], marker=MARKS[i], ms=4, lw=1)
-        for i in range(len(labels))
+        for i in range(start, start + len(labels))
     ]
     fig.legend(
         handles,
         labels,
         ncol=cols,
         loc="lower center",
-        bbox_to_anchor=(0.5, -0.015),
+        bbox_to_anchor=(0.5, 0),
+        borderaxespad=0,
         handletextpad=0.5,
         columnspacing=1.3,
         handlelength=1.45,
-        fontsize=8.5,
+        fontsize=10,
     )
 
 
@@ -99,10 +107,17 @@ def forest(d, kind):
         "anticipatory": ("HQDLV", "B"),
         "add": ("HQDLV", "S"),
     }[kind]
-    height = 4.65 if len(keys) == 3 else 5.75
-    fig, axs = plt.subplots(2, 2, figsize=(8.25, height))
+    xlabel = {
+        "B": "Gain over controls",
+        "S": "Gain over controls and surprisal",
+        "SH": "Change after replacing next-token entropy alongside surprisal",
+    }[ref]
+    # Match the markers for the same anticipatory measure across all three plots.
+    start = int(kind == "replace")
+    height = 4.8 if len(keys) == 3 else 5.95
+    fig, axs = plt.subplots(2, 2, figsize=(8.25, height), height_ratios=[6, 4])
     fig.subplots_adjust(
-        wspace=0.46, hspace=0.36, bottom=0.135 if len(keys) > 3 else 0.115
+        wspace=0.44, hspace=0.27, bottom=0.185 if len(keys) > 3 else 0.16
     )
     for c, lm in enumerate(MODELS):
         for r, ys in enumerate([ERP, RT]):
@@ -125,26 +140,32 @@ def forest(d, kind):
                         ax,
                         row,
                         j + (i - (len(keys) - 1) / 2) * 0.82 / len(keys),
-                        i,
+                        i + start,
                         1000,
                     )
             ax.set_ylim(len(ys) - 0.5, -0.5)
             ax.set_yticks(range(len(ys)), ERP if r == 0 else RT_LABELS)
             if r == 0:
                 ax.set_title(MODEL_LABELS[c], pad=7)
-            else:
-                ax.set_xlabel(r"$10^3[4,16,64,512]\Delta R^2$", labelpad=2)
+    fig.text(
+        0.5,
+        0.086 if len(keys) > 3 else 0.054,
+        xlabel + r"  ($10^3\,\Delta R^2$)",
+        ha="center",
+        fontsize=11,
+    )
     legend(
         fig,
         [NAMES[k] for k in keys],
-        3 if len(keys) == 3 else (2 if len(keys) == 4 else 3),
+        2 if len(keys) == 4 else 3,
+        start=start,
     )
     finish(fig, kind)
 
 
 def judgement(d):
-    fig, axs = plt.subplots(1, 3, figsize=(9.3, 2.35))
-    fig.subplots_adjust(wspace=0.22, bottom=0.26)
+    fig, axs = plt.subplots(1, 3, figsize=(8.6, 2.55))
+    fig.subplots_adjust(wspace=0.26, bottom=0.34)
     for ax, outcome, title, keys in zip(
         axs,
         [CLOZE[0], "rating_mean", CLOZE[1]],
@@ -163,13 +184,118 @@ def judgement(d):
                 interval(ax, row, j + (i - 0.5) * 0.32, i)
         ax.set_yticks(range(len(keys)), list(keys))
         ax.set_ylim(len(keys) - 0.5, -0.5)
+    fig.text(
+        0.5, 0.114, r"Gain over controls  ($\Delta R^2$)", ha="center", fontsize=11
+    )
     legend(fig, MODEL_LABELS, 2)
     finish(fig, "judgements")
 
 
+def versus_surprisal(d, name, outcomes, titles, ncols, scale):
+    """Show replacements, with the same model colors as the cloze plot."""
+    keys = [k for k in METRICS if k != "S"]
+    nrows = len(outcomes) // ncols
+    fig, axs = plt.subplots(
+        nrows, ncols, figsize=(8.65, 2.75 * nrows + 0.75), sharey=True, squeeze=False
+    )
+    fig.subplots_adjust(
+        left=0.235,
+        right=0.985,
+        wspace=0.18,
+        hspace=0.3,
+        top=1 - 0.32 / fig.get_figheight(),
+        bottom=0.86 / fig.get_figheight(),
+    )
+    for ax, y, title in zip(axs.flat, outcomes, titles):
+        a = d[d.outcome == y].set_index(["model", "lm"])
+        assert len(a) == len(keys) * len(MODELS) and a.reference.eq("S").all()
+        limits = np.array([min(0, a.lo.min()), max(0, a.hi.max())]) * scale
+        ax.set_xlim(limits + np.array([-0.06, 0.06]) * np.ptp(limits))
+        ax.set_title(title, pad=6)
+        ax.xaxis.set_major_locator(
+            MaxNLocator(
+                nbins=3 if ncols == 4 else 4,
+                min_n_ticks=3,
+                steps=[1, 1.5, 2, 2.5, 3, 4, 5, 10],
+            )
+        )
+        ax.grid(axis="x")
+        ax.axvline(0, c=INK, lw=0.9)
+        ax.set_yticks(range(len(keys)), [NAMES[k] for k in keys])
+        ax.set_ylim(len(keys) - 0.5, -0.5)
+        for j, k in enumerate(keys):
+            if j % 2 == 0:
+                ax.axhspan(j - 0.5, j + 0.5, fc="#F2F5F7", zorder=-5)
+            for i, lm in enumerate(MODELS):
+                interval(ax, a.loc[k, lm], j + (i - 0.5) * 0.32, i, scale)
+    qualifier = " without frequency" if name.endswith("_no_frequency") else ""
+    units = r"$10^3\,\Delta R^2$" if scale == 1000 else r"$\Delta R^2$"
+    fig.text(
+        0.5,
+        0.265 / fig.get_figheight(),
+        f"Alternative minus surprisal{qualifier}  ({units})",
+        ha="center",
+        fontsize=11,
+    )
+    legend(fig, MODEL_LABELS, 2)
+    finish(fig, name)
+
+
+def frequency(d, erp=False):
+    """The gain from adding S in each analysis, then the paired change in gain."""
+    reduced = pd.read_csv(OUT / "no_frequency/contrasts.csv")
+    changes = pd.read_csv(OUT / "no_frequency/surprisal_gains.csv")
+    gains = [a[(a.model == "S") & (a.reference == "B")] for a in (d, reduced)]
+    outcomes, labels = (ERP, ERP) if erp else (RT, RT_LABELS)
+    fig, axs = plt.subplots(1, 3, figsize=(8.6, 3.4 if erp else 2.55), sharey=True)
+    fig.subplots_adjust(
+        left=0.14, right=0.985, wspace=0.18, bottom=0.86 / fig.get_figheight()
+    )
+    for i, (ax, data, label) in enumerate(
+        zip(
+            axs,
+            [*gains, changes],
+            ["With frequency", "Without frequency", "Change in gain"],
+        )
+    ):
+        ax.set_title(label, pad=6)
+        if erp:
+            ax.set_xlim((-1.5, 7.4) if i < 2 else (-1.65, 4.55))
+            ax.set_xticks([0, 2, 4, 6] if i < 2 else [-1, 0, 1, 2, 3, 4])
+        else:
+            ax.set_xlim((-0.85, 15.7) if i < 2 else (-0.8, 5.7))
+            ax.set_xticks([0, 5, 10, 15] if i < 2 else [0, 2, 4])
+        ax.grid(axis="x")
+        ax.axvline(0, c=INK, lw=0.9)
+        ax.set_yticks(range(len(outcomes)), labels)
+        ax.set_ylim(len(outcomes) - 0.5, -0.5)
+        a = data.set_index(["outcome", "lm"])
+        for j, y in enumerate(outcomes):
+            if j % 2 == 0:
+                ax.axhspan(j - 0.5, j + 0.5, fc="#F2F5F7", zorder=-5)
+            for m, lm in enumerate(MODELS):
+                row = a.loc[y, lm]
+                assert (
+                    ax.get_xlim()[0]
+                    <= 1000 * row.lo
+                    <= 1000 * row.hi
+                    <= ax.get_xlim()[1]
+                )
+                interval(ax, row, j + (m - 0.5) * 0.32, m, 1000)
+    fig.text(
+        0.5,
+        0.285 / fig.get_figheight(),
+        r"Thousandths of held-out $R^2$",
+        ha="center",
+        fontsize=11,
+    )
+    legend(fig, MODEL_LABELS, 2)
+    finish(fig, "frequency_erp" if erp else "frequency")
+
+
 def scatter(d):
     fig, axs = plt.subplots(2, 4, figsize=(8.1, 3.65))
-    fig.subplots_adjust(wspace=0.27, hspace=0.37)
+    fig.subplots_adjust(wspace=0.30, hspace=0.30)
     rows = []
     for i, lm in enumerate(MODELS):
         for j, k in enumerate("PS"):
@@ -178,22 +304,26 @@ def scatter(d):
                 y = d[outcome]
                 ax = axs[r, 2 * i + j]
                 b, a = np.polyfit(x, y, 1)
-                ax.scatter(
-                    x, y, s=3, alpha=0.25, lw=0, color=COLORS[i], rasterized=True
-                )
+                ax.scatter(x, y, s=3, alpha=0.25, lw=0, color=COLORS[i])
                 xs = np.array([x.min(), x.max()])
                 ax.plot(xs, b * xs + a, c=INK, lw=1.25)
-                ax.set_ylim((-0.03, 1) if not r else (0.85, 5.2))
+                ax.set_ylim((-0.03, 1.03) if not r else (0.85, 5.2))
+                ax.set_xlim((-0.04, 1.04) if not j else (-1, 28))
                 ax.grid(axis="y")
-                ax.set_title(f"$r={x.corr(y):.2f}$", weight="normal", pad=3, fontsize=9)
-                if not r:
-                    ax.text(
-                        0.5,
-                        1.24,
+                ax.set_title(
+                    f"$r={x.corr(y):.2f}$", weight="normal", pad=3, fontsize=10
+                )
+                if not r and j == 0:
+                    # Center each language model's heading over its pair of predictors.
+                    left, right = axs[0, 2 * i], axs[0, 2 * i + 1]
+                    center = (left.get_position().x0 + right.get_position().x1) / 2
+                    fig.text(
+                        center,
+                        0.964,
                         MODEL_LABELS[i],
-                        transform=ax.transAxes,
                         ha="center",
                         weight="bold",
+                        fontsize=11,
                     )
                 if i + j == 0:
                     ax.set_ylabel("Mean rating" if r else "Cloze probability")
@@ -229,7 +359,7 @@ def correlations(d):
                 label,
                 va="center",
                 ha="center",
-                fontsize=8,
+                fontsize=9.5,
                 color="white" if abs(v) > 0.64 else INK,
             )
         ax.set_xticks(range(8), list(a))
@@ -285,8 +415,8 @@ def stability(d):
     timing = timing[timing.metric.isin([METRICS[k] for k in "IDLV"])].copy()
     timing.metric = timing.metric.map({v: k for k, v in METRICS.items()})
     timing.to_csv(OUT / "timing.csv", index=False)
-    fig, axs = plt.subplots(3, 4, figsize=(8.65, 4.55))
-    fig.subplots_adjust(hspace=0.42, wspace=0.24, bottom=0.20)
+    fig, axs = plt.subplots(3, 4, figsize=(8.65, 4.75))
+    fig.subplots_adjust(hspace=0.45, wspace=0.26, bottom=0.18)
     for j, k in enumerate("IDLV"):
         for i, ax in enumerate(axs[:, j]):
             ax.grid(axis="y")
@@ -295,14 +425,17 @@ def stability(d):
                 [4, 16, 64, 512] if i == 2 else [4, 16, 64, 256],
                 [4, 16, 64, 512] if i == 2 else [4, 16, 64, 256],
             )
-            ax.tick_params(labelsize=8)
-            ax.set_ylim((-0.02, 0.65) if i == 2 else (0.2, 1.025))
+            ax.tick_params(labelsize=9.5)
+            ax.set_yticks([0, 0.25, 0.50] if i == 2 else [0.25, 0.5, 0.75, 1])
+            ax.set_ylim((-0.025, 0.56) if i == 2 else (0.20, 1.04))
             if not i:
-                ax.set_title(NAMES[k], fontsize=9, pad=7)
+                ax.set_title(NAMES[k], fontsize=10.25, pad=7)
             if j:
                 ax.tick_params(labelleft=False)
             else:
-                ax.set_ylabel(["GPT-2  $r$", "GPT-Neo  $r$", "Time (s)"][i], fontsize=9)
+                ax.set_ylabel(
+                    ["GPT-2  $r$", "GPT-Neo  $r$", "Time (s)"][i], fontsize=10
+                )
             for t, length in enumerate([5, 10, 15]):
                 if i == 2:
                     b = timing[(timing.metric == k) & (timing.max_tokens == length)]
@@ -310,8 +443,19 @@ def stability(d):
                 else:
                     b = a[(a.metric == k) & (a.length == length) & (a.lm == MODELS[i])]
                     x, y = b.n, b.r
-                ax.plot(x, y, lw=1.15, marker=MARKS[t], ms=3, c=COLORS[t])
-    fig.text(0.5, 0.093, "Number of sampled continuations", ha="center")
+                if len(x):
+                    order = np.argsort(x.to_numpy())
+                    ax.plot(
+                        x.iloc[order],
+                        y.iloc[order],
+                        lw=1.15,
+                        marker=MARKS[t],
+                        ms=3.4,
+                        c=COLORS[t],
+                    )
+    fig.text(
+        0.5, 0.065, "Number of sampled continuations ($N$)", ha="center", fontsize=11
+    )
     legend(fig, ["5 tokens", "10 tokens", "15 tokens"], 3)
     finish(fig, "sampling")
 
@@ -321,6 +465,21 @@ if __name__ == "__main__":
     for kind in ["responsive", "replace", "anticipatory", "add"]:
         forest(a, kind)
     judgement(a)
+    frequency(a)
+    frequency(a, erp=True)
+    reduced = pd.read_csv(OUT / "no_frequency/vs_surprisal.csv")
+    versus_surprisal(reduced, "vs_erp_no_frequency", ERP, ERP, 3, 1000)
+    vs = pd.read_csv(OUT / "vs_surprisal.csv")
+    versus_surprisal(vs, "vs_reading", RT, RT_LABELS, 4, 1000)
+    versus_surprisal(vs, "vs_erp", ERP, ERP, 3, 1000)
+    versus_surprisal(
+        vs,
+        "vs_judgements",
+        [CLOZE[0], "rating_mean", CLOZE[1]],
+        ["Cloze probability", "Predictability rating", "Cloze entropy"],
+        3,
+        1,
+    )
     d = stimuli()
     scatter(d)
     correlations(d)
