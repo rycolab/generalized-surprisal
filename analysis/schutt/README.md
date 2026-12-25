@@ -38,6 +38,7 @@ If the norming repository is already on disk, point the environment variable PRE
 python analysis/schutt/data.py
 python analysis/schutt/fit.py
 python analysis/schutt/check.py
+python analysis/schutt/averaging.py
 python analysis/schutt/figures.py
 python analysis/schutt/tables.py
 ```
@@ -51,6 +52,12 @@ The default refit uses six worker processes and 5,000 resamples per scheme. Use 
 * **Trial selection.** The released aggregate data have 1,726 items. Filtering punctuation leaves 1,487 targets. All 13 aggregate measures are reproduced before regression exclusions. Missing target frequency removes 21. The reading-time design requires two consecutive usable predecessors in the same sentence, leaving 998 targets from 201 sentences. The v2 table has second-predecessor values at 196 second words caused by negative indexing. We rebuild the lags by sentence ID and position. Eye-tracking durations condition on positive first-pass time. A separate analysis includes skips coded as zero. The ERP mask follows the artifact exclusions used for the Aligned data. The norming spreadsheets have masked identifiers, so a retained row within a list is the participant unit.
 * **Model comparison.** B includes the intercept, word length, log SUBTLEX frequency and context length. Reading-time regressions also include both lags of word length, log frequency and each language model predictor. Every contrast uses matched test observations. Held-out R² equals one minus the pooled residual sum of squares divided by the total sum of squares around the cycle mean. Predictions are computed by OLS on training cells. The code pools cross-products for speed. Fixed column rescaling is an invertible change of coordinates with an intercept. The check script expands individual trials, checks group separation and coverage, and verifies four models using direct least squares on an original and a joint bootstrap cycle for each design.
 
+## What averaging changes
+
+The [averaging diagnostic](results/averaging.csv) keeps every training fit and held-out prediction fixed. Within a validation cycle we group test responses by target position and participant fold. All responses in one such cell have the same prediction. We give each cell mean weight equal to its trial count. Subtracting the within-cell sum of squares from both the residual and total sums of squares gives the mean-based R². Within a cycle the change in R² for any model comparison is therefore rescaled by the same ratio of total to between-cell variation.
+
+For example, GPT-2 surprisal's gain over the controls for ratings rises from 0.096 on trials to 0.275 on held-out means. First-pass time goes from 0.0049 to 0.0228. This diagnostic illustrates a change of scoring target. It produces no additional independent observations or hypothesis tests.
+
 ## Inference and files
 
 The point estimate is the mean paired difference in R² across 32 partitions of the observed sample. We rerun fitting with two independent partitions in each bootstrap draw. The cross-cycle covariance of the paired differences estimates the variance for each resampling scheme (Schütt et al., Eq. 8). Equation 15 combines participant, sentence and joint variances with finite-sample factors. We bound the estimate below by the larger scaled single-factor variance and apply the unscaled joint cap last. The bounds cross for 3 primary and 27 split-panel contrasts. Reversing the precedence leaves every decision at 0.05 unchanged.
@@ -62,8 +69,9 @@ The intervals are pointwise 95% t intervals. The reference degrees of freedom ar
 | [contrasts.csv](results/contrasts.csv) | 442 primary paired contrasts, 13 outcomes and two language models |
 | [cloze_panels.csv](results/cloze_panels.csv) | 30 disjoint-panel comparisons |
 | [including_skips.csv](results/including_skips.csv) | 120 eye-tracking comparisons with skips retained |
+| [averaging.csv](results/averaging.csv) | Trial and held-out group-mean scores for the same predictions, averaged over 32 cycles |
 | agreement.csv, timing.csv | Across-target agreement with the 512-sample estimates and archived mean runtimes |
-| sampling_check.csv, scatter.csv, *_pearson.csv, *_spearman.csv | Single-token match diagnostics, descriptive regressions and signed correlations |
+| sampling_check.csv, scatter.csv, Pearson and Spearman matrices | Single-token match diagnostics, descriptive regressions and signed correlations |
 | *.npz (local only) | Per-cycle held-out R² by task, plus model names, counts and list sizes. Draw axes are scheme (participant, sentence, joint), draw, cycle, model and outcome. |
 
 Model codes are S (surprisal), P (probability), I (information value), H (next-token entropy), Q (expected next-token probability), D (expected next-token information value), L (sequence entropy proxy) and V (expected sequence information value). Adjacent codes are fitted together. For example, SD versus SH replaces next-token entropy while retaining surprisal.
