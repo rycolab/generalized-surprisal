@@ -171,3 +171,4 @@ logs/
 /analysis/schutt/results/*.npz
 /.venv-schutt/
 /analysis/schutt/results/no_frequency/*.npz
+/analysis/schutt/results/gam/*.npz

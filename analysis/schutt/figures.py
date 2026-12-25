@@ -229,6 +229,8 @@ def versus_surprisal(d, name, outcomes, titles, ncols, scale):
             for i, lm in enumerate(MODELS):
                 interval(ax, a.loc[k, lm], j + (i - 0.5) * 0.32, i, scale)
     qualifier = " without frequency" if name.endswith("_no_frequency") else ""
+    if name.startswith("gam_"):
+        qualifier = " in GAMs" + qualifier
     units = r"$10^3\,\Delta R^2$" if scale == 1000 else r"$\Delta R^2$"
     fig.text(
         0.5,
@@ -241,10 +243,14 @@ def versus_surprisal(d, name, outcomes, titles, ncols, scale):
     finish(fig, name)
 
 
-def frequency(d, erp=False):
+def frequency(d, erp=False, gam=False):
     """The gain from adding S in each analysis, then the paired change in gain."""
-    reduced = pd.read_csv(OUT / "no_frequency/contrasts.csv")
-    changes = pd.read_csv(OUT / "no_frequency/surprisal_gains.csv")
+    if gam:
+        reduced, d = d[~d.frequency], d[d.frequency]
+        changes = pd.read_csv(OUT / "gam/surprisal_gains.csv")
+    else:
+        reduced = pd.read_csv(OUT / "no_frequency/contrasts.csv")
+        changes = pd.read_csv(OUT / "no_frequency/surprisal_gains.csv")
     gains = [a[(a.model == "S") & (a.reference == "B")] for a in (d, reduced)]
     outcomes, labels = (ERP, ERP) if erp else (RT, RT_LABELS)
     fig, axs = plt.subplots(1, 3, figsize=(8.6, 3.4 if erp else 2.55), sharey=True)
@@ -262,6 +268,9 @@ def frequency(d, erp=False):
         if erp:
             ax.set_xlim((-1.5, 7.4) if i < 2 else (-1.65, 4.55))
             ax.set_xticks([0, 2, 4, 6] if i < 2 else [-1, 0, 1, 2, 3, 4])
+        elif gam:
+            ax.set_xlim((-2.8, 17) if i < 2 else (-2.85, 6.5))
+            ax.set_xticks([0, 5, 10, 15] if i < 2 else [-2, 0, 2, 4, 6])
         else:
             ax.set_xlim((-0.85, 15.7) if i < 2 else (-0.8, 5.7))
             ax.set_xticks([0, 5, 10, 15] if i < 2 else [0, 2, 4])
@@ -290,7 +299,7 @@ def frequency(d, erp=False):
         fontsize=11,
     )
     legend(fig, MODEL_LABELS, 2)
-    finish(fig, "frequency_erp" if erp else "frequency")
+    finish(fig, ("gam_" if gam else "") + ("frequency_erp" if erp else "frequency"))
 
 
 def scatter(d):
@@ -480,6 +489,14 @@ if __name__ == "__main__":
         3,
         1,
     )
+    gam = pd.read_csv(OUT / "gam/contrasts.csv")
+    frequency(gam, gam=True)
+    frequency(gam, erp=True, gam=True)
+    for with_freq in (True, False):
+        suffix = "" if with_freq else "_no_frequency"
+        sub = gam[(gam.reference == "S") & (gam.frequency == with_freq)]
+        versus_surprisal(sub, "gam_vs_reading" + suffix, RT, RT_LABELS, 4, 1000)
+        versus_surprisal(sub, "gam_vs_erp" + suffix, ERP, ERP, 3, 1000)
     d = stimuli()
     scatter(d)
     correlations(d)

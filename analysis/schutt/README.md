@@ -1,6 +1,6 @@
 # Predicting responses from new participants and new sentences
 
-This reanalysis of [Giulianelli, Opedal and Cotterell (2024)](https://aclanthology.org/2024.findings-emnlp.682/) uses the released v2 language model estimates. It recovers the participant records, fits paired OLS models and uses the [Schütt et al. (2023) two-factor bootstrap](https://doi.org/10.7554/eLife.82566). It leaves the 2024 notebooks available for comparison.
+This reanalysis of [Giulianelli, Opedal and Cotterell (2024)](https://aclanthology.org/2024.findings-emnlp.682/) uses the released v2 language model estimates. It recovers the participant records, fits paired linear and generalized additive models and uses the [Schütt et al. (2023) two-factor bootstrap](https://doi.org/10.7554/eLife.82566). It leaves the 2024 notebooks available for comparison.
 
 **What holds up?** Surprisal has the highest held-out R² among the eight measures for all four reading times with both language models. Each of the eight gains over the frequency-adjusted controls has unadjusted p < 0.05. None survives Holm correction across the 40 primary comparisons per outcome. Of 442 primary comparisons, 37 pass at 0.05, all for cloze or ratings. Probability predicts cloze probability better than surprisal, and the ranking reverses for individual ratings.
 
@@ -28,6 +28,16 @@ Surprisal ranks first for 5 of 12 ERP and language model combinations with frequ
 
 The paired gain from adding surprisal increases for N400 in both models and LAN in GPT-Neo after Holm correction across the 12 ERP changes. When all 20 changes are corrected together, only GPT-Neo N400 passes (adjusted p = 0.047). The columns holm_task and holm_all in surprisal_gains.csv give these separate and joint adjustments. A change in gain compares two differences. It can be estimated more precisely than either one alone.
 
+### Allowing nonlinear effects
+
+[Reading-time gains](figures/gam_frequency.pdf) · [ERP gains](figures/gam_frequency_erp.pdf) · [All comparisons](results/gam/contrasts.csv) · [Changes in gains](results/gam/surprisal_gains.csv)
+
+We fit Gaussian generalized additive models (GAMs) as a sensitivity analysis. Every term, including each control and each lag, has a separate centered natural cubic spline. We fix six knots at evenly spaced quantiles of each term’s distinct observed values, including the endpoints. We use the full predictor design to fix the bases and penalty scales, without using any responses. We scale each integrated squared second derivative penalty to have smallest positive eigenvalue one relative to the mean basis cross-product. Intercepts and linear directions are unpenalized. Each fit uses a common smoothing parameter for its terms. For each training fold, outcome and model, we minimize generalized cross-validation on training trials over 0.00001, 0.001, 0.1, 10 and 1000, multiplying the penalty by training sample size.
+
+We use the same trials, crossed splits and paired resampling as for OLS. There are 32 cycles on the observed data and two per bootstrap draw. We use 1,000 draws per scheme for reading times and increased the ERP count to 5,000 to check results near the significance threshold. Each outcome and frequency specification has 30 tests across the two language models. These compare each of eight predictors against the controls and each of seven alternatives against surprisal. The columns holm, holm_both and holm_all adjust over those 30, both specifications together (60) and all 600 tests, respectively. We adjust the paired changes in gain as in the linear analysis.
+
+Surprisal ranks first for all eight reading-time combinations [with](figures/gam_vs_reading.pdf) and [without frequency](figures/gam_vs_reading_no_frequency.pdf). No reading-time difference passes correction. For ERPs, surprisal ranks first in four of twelve cases [with](figures/gam_vs_erp.pdf) and six [without frequency](figures/gam_vs_erp_no_frequency.pdf). No predictor reliably improves on the controls in either specification. Without frequency, GPT-Neo surprisal predicts the N400 better than four alternatives at the 30-test threshold. Only the comparison with expected next-token probability passes the 60-test correction (p = 0.024). None passes across all 600 tests. The increase in GPT-Neo surprisal’s N400 gain passes correction over the 12 ERP changes (p = 0.047) and falls short across all 20 changes (p = 0.079).
+
 ## Quick verification
 
 Run the commands from the repository root in a fresh environment. The analysis was tested with Python 3.9 and the versions below. It needs neither a GPU nor model weights.
@@ -37,12 +47,13 @@ python3 -m venv .venv-schutt
 source .venv-schutt/bin/activate
 python -m pip install -r analysis/schutt/requirements.txt
 python analysis/schutt/check.py --tables-only
+python analysis/schutt/check_gam.py --tables-only
 python analysis/schutt/highlights.py
 python analysis/schutt/figures.py
 python analysis/schutt/tables.py
 ```
 
-These commands check the statistics in the CSV files, regenerate the fourteen figures with embedded STIX serif fonts under [figures](figures/) and write [comparisons.tex](comparisons.tex). The TeX fragment uses the manuscript's GPT model and delta R-squared macros. Copy it into the paper root and the PDFs into the paper's figures/reanalysis directory. The full refit below also checks the participant records and an independent implementation of the regressions.
+These commands check the statistics in the CSV files, regenerate the twenty figures with embedded STIX serif fonts under [figures](figures/) and write [comparisons.tex](comparisons.tex). The TeX fragment uses the manuscript's GPT model and delta R-squared macros. Copy it into the paper root and the PDFs into the paper's figures/reanalysis directory. The full refit below also checks the participant records and an independent implementation of the regressions.
 
 ## Inputs for a full refit
 
@@ -66,13 +77,17 @@ python analysis/schutt/fit.py --no-frequency
 python analysis/schutt/frequency.py
 python analysis/schutt/check.py
 python analysis/schutt/averaging.py
+python analysis/schutt/gam.py
+python analysis/schutt/check_gam.py
 python analysis/schutt/figures.py
 python analysis/schutt/tables.py
 ```
 
 The first fit saves all models, including the single-predictor fits needed for the direct comparisons. The second uses the same sampling scheme for the five primary data groups and writes under results/no_frequency. The frequency script uses both sets of local arrays to calculate the paired changes in surprisal gains for the eight reading-time and twelve ERP combinations.
 
-The default refit uses six worker processes and 5,000 resamples per scheme. Use --jobs 1 to run on a single worker. A smoke test can use --draws 10 --folder /tmp/schutt-smoke. Small runs may have nonpositive variance estimates and cannot replace the paper tables. The seed is 46103, with separate deterministic streams for each task, resampling scheme and draw. Run with Python assertions enabled.
+The GAM check independently solves the penalized regressions on trial rows for six models on an observed and a joint resampled cycle for each design. Use gam.py --report-only to reproduce the tables from the local GAM checkpoints.
+
+The default OLS refit uses six worker processes and 5,000 resamples per scheme. Use --jobs 1 to run on a single worker. A smoke test can use --draws 10 --folder /tmp/schutt-smoke. Small runs may have nonpositive variance estimates and cannot replace the paper tables. The seed is 46103, with separate deterministic streams for each task, resampling scheme and draw. Run with Python assertions enabled.
 
 ## What is held out?
 
@@ -106,6 +121,7 @@ The intervals are pointwise 95% t intervals. The reference degrees of freedom ar
 | [contrasts.csv](results/contrasts.csv) | 442 primary paired contrasts, 13 outcomes and two language models |
 | [vs_surprisal.csv](results/vs_surprisal.csv) | 182 replacements, positive for better performance than surprisal, with in_primary and holm_expanded |
 | [no_frequency/](results/no_frequency/) | Matched refits, direct replacements and paired changes in surprisal gains |
+| [gam/](results/gam/) | 600 additive model comparisons and 20 paired changes in surprisal gains |
 | [cloze_panels.csv](results/cloze_panels.csv) | 30 disjoint-panel comparisons |
 | [including_skips.csv](results/including_skips.csv) | 120 eye-tracking comparisons with skips retained |
 | [averaging.csv](results/averaging.csv) | Trial and held-out group-mean scores for the same predictions, averaged over 32 cycles |
