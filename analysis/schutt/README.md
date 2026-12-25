@@ -13,6 +13,7 @@ python3 -m venv .venv-schutt
 source .venv-schutt/bin/activate
 python -m pip install -r analysis/schutt/requirements.txt
 python analysis/schutt/check.py --tables-only
+python analysis/schutt/highlights.py
 python analysis/schutt/figures.py
 python analysis/schutt/tables.py
 ```
@@ -51,6 +52,14 @@ The default refit uses six worker processes and 5,000 resamples per scheme. Use 
 * **Cloze probability and entropy.** The primary analysis predicts a new sentence's distribution of responses from the sampled panel. It holds out sentences and resamples participants within each of eight lists, recomputing the smoothed summaries. A second analysis partitions respondents within lists into disjoint halves. Each half predicts the other on held-out sentences, giving eight fits per cycle. The same 26 of 30 cloze decisions hold in this analysis. Smaller panels change the support and the impact of smoothing.
 * **Trial selection.** The released aggregate data have 1,726 items. Filtering punctuation leaves 1,487 targets. All 13 aggregate measures are reproduced before regression exclusions. Missing target frequency removes 21. The reading-time design requires two consecutive usable predecessors in the same sentence, leaving 998 targets from 201 sentences. The v2 table has second-predecessor values at 196 second words caused by negative indexing. We rebuild the lags by sentence ID and position. Eye-tracking durations condition on positive first-pass time. A separate analysis includes skips coded as zero. The ERP mask follows the artifact exclusions used for the Aligned data. The norming spreadsheets have masked identifiers, so a retained row within a list is the participant unit.
 * **Model comparison.** B includes the intercept, word length, log SUBTLEX frequency and context length. Reading-time regressions also include both lags of word length, log frequency and each language model predictor. Every contrast uses matched test observations. Held-out R² equals one minus the pooled residual sum of squares divided by the total sum of squares around the cycle mean. Predictions are computed by OLS on training cells. The code pools cross-products for speed. Fixed column rescaling is an invertible change of coordinates with an intercept. The check script expands individual trials, checks group separation and coverage, and verifies four models using direct least squares on an original and a joint bootstrap cycle for each design.
+
+## Which original comparisons still pass?
+
+The [original figure audit](results/original_highlights.csv) records 262 comparisons, matched by outcome, language model, predictor and reference. The six original ERP and reading-time figures show 137 blue bars (72 ERP, 65 reading time). The four cloze and rating captions identify all 22 bars as significant. The original cutoffs vary across figures. We count highlights using their original legends and captions, without reconstructing exact p-values.
+
+The 22 cloze and rating gains survive Holm correction. Of the 137 ERP and reading-time highlights, 108 still have positive point estimates, 11 have unadjusted two-sided p-values below 0.05, and none passes correction. Changes to predictors, trial selection, scoring, cross-validation and inference all contribute to this comparison. The 37 significant results in the full primary table include 15 direct contrasts outside these figures.
+
+The default highlights.py command joins the recorded classifications to the current contrasts. To recreate the classification from the original manuscript source, supply --original-figures followed by the path to its figures/emnlp2024 directory. This audit uses the plotting order, clipped rectangles and color palette of those specific EPS files.
 
 ## What averaging changes
 
